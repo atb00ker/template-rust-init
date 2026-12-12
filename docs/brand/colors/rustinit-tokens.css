@@ -1,0 +1,33 @@
+/* RustInit brand kit v1.
+   RustInit's accent is Rust, the Ember family: Ember for shapes, a darker Rust Text
+   for words on light backgrounds (#B4573A is 4.42:1 on Paper, just under AA,
+   so Rust Text is used instead).
+   Every text token below is 4.5:1 or more on canvas and surface in its theme (WCAG AA). */
+:root {
+  color-scheme: light dark;
+  --color-canvas: light-dark(#f7f5f0, #171e24); /* Paper / ink at night */
+  --color-surface: light-dark(#ffffff, #23303a); /* cards, sheets / Ink */
+  --color-line: light-dark(#dce3e8, #34424d); /* Mist / dividers at night */
+  --color-fg: light-dark(#23303a, #ece9e2); /* 12.4:1 on Paper / 13.9:1 on night */
+  --color-muted: light-dark(#5b6670, #a3abb3); /* 5.4:1 / 7.2:1 (5.8:1 on Ink) */
+  --color-accent: light-dark(#a84f33, #e07a5f); /* buttons, selection, links */
+  --color-accent-hover: light-dark(#934329, #f0907a);
+  --color-accent-text: light-dark(
+    #a84f33,
+    #e07a5f
+  ); /* 5.0:1 on Paper, 5.5:1 on white / 5.7:1 on night, 4.6:1 on Ink */
+  --color-on-accent: light-dark(#f7f5f0, #23303a); /* 5.0:1 / 4.6:1 on the accent fill */
+  --color-ok: light-dark(#47735c, #8fc3a2); /* Sage, darkened for text: 5.0:1 / 8.4:1 */
+  --font-heading: Outfit, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-sans: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Brand core, for the logo and artwork only */
+  --rustinit-ink: #23303a;
+  --rustinit-paper: #f7f5f0;
+  --rustinit-ember: #e07a5f; /* top layer */
+  --rustinit-mist: #dce3e8; /* middle layer on Ink */
+  --rustinit-sage: #6fa287;
+  --rustinit-slate: #8c9aa5; /* bottom layer on Ink: 4.7:1, graphics only */
+  --rustinit-slate-light: #6e7d89; /* middle layer on Paper: 3.9:1, graphics only */
+}

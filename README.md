@@ -2,6 +2,8 @@
 
 <div align="center">
 
+<img src="docs/brand/logo/svg/rustinit-icon.svg" width="88" height="88" alt="" />
+
 # RustInit
 
 <img src="docs/images/readme-hero.svg" alt="Full-stack development illustration" width="420" />
@@ -142,6 +144,7 @@ See [docs/env.md](./docs/env.md) for the full reference. `make setup` copies `ap
 - **Environment variables**: [docs/env.md](./docs/env.md)
 - **OpenAPI / Swagger**: [docs/openapi.md](./docs/openapi.md)
 - **Deployment**: [container](./docs/deployment-container.md) or [AWS Lambda](./docs/deployment-lambda.md)
+- **Brand and logo**: [docs/brand/README.md](./docs/brand/README.md)
 - **Claude Code**: [CLAUDE.md](./CLAUDE.md)
   - **Rules** (auto-applied by path): `.claude/rules/*.md`
   - **Skills** (on demand): `/add-domain`, `/architecture`, `/api-response-patterns`, `/bruno-tests`, `/dotted-error-messages`, `/undraw-illustrations` in `.claude/skills/`
