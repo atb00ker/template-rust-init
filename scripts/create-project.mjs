@@ -45,7 +45,7 @@ const NATIVE_PATHS = [
 
 // File extensions / names whose contents we rewrite tokens in.
 const TEXT_FILE_PATTERN =
-  /\.(m?[jt]sx?|json|md|mdc|ya?ml|sql|css|html|bru|env|sample|example|rs|toml|lock|sh|py|mk)$/i;
+  /\.(m?[jt]sx?|json|md|ya?ml|sql|css|html|bru|env|sample|example|rs|toml|lock|sh|py|mk)$/i;
 const TEXT_FILE_NAMES = new Set([
   ".gitignore",
   ".nvmrc",

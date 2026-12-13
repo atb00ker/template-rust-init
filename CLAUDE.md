@@ -78,7 +78,7 @@ After bumping `@biomejs/biome` in the catalog, run `pnpm biome migrate --write` 
 | Kind | Location |
 | --- | --- |
 | Rules | `.claude/rules/*.md`, loaded by path |
-| Skills | `.claude/skills/`: `/add-domain`, `/architecture`, `/api-response-patterns`, `/bruno-tests`, `/dotted-error-messages`, `/undraw-illustrations`, `/agent-workflows`, `/feature-conductor` |
+| Skills | `.claude/skills/`: `/add-domain`, `/architecture`, `/api-response-patterns`, `/bruno-tests`, `/dotted-error-messages`, `/undraw-illustrations`, `/agent-workflows`, `/feature-conductor`, `/version-bump` |
 | Hooks | `.claude/hooks/deny-migration-edits.py`, wired in `.claude/settings.json` |
 | Permissions | `.claude/settings.json`: checks pre-allowed; infrastructure and database commands ask first |
 
