@@ -4,9 +4,7 @@
 
 <img src="docs/brand/logo/svg/rustinit-icon.svg" width="88" height="88" alt="" />
 
-# RustInit
-
-<img src="docs/images/readme-hero.svg" alt="Full-stack development illustration" width="420" />
+# Rust Initialization
 
 [![Rust](https://img.shields.io/badge/Rust-2024-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![axum](https://img.shields.io/badge/axum-0.8-6E4A7E)](https://github.com/tokio-rs/axum)
