@@ -61,8 +61,6 @@ After bumping `@biomejs/biome` in the catalog, run `pnpm biome migrate --write` 
 - Log with `tracing` macros and dotted keys; no `println!` / `eprintln!` / `dbg!` (Clippy denies them) and no `console.*` outside `apps/web/src/logging.ts` (Biome denies it).
 - TypeScript uses alias imports only (no `./` or `../`); Rust uses `crate::` paths (no `super::` outside test modules).
 - Committed migrations are immutable and only the developer applies migrations (see `no-migration-edits`).
-- Apps talk only to the servers a person or operator connects: no web fonts, CDNs, analytics, tracking, crash reporting, or update checks; self-host every asset (`no-third-party-requests`).
-- No backward compatibility until after the first release past `1.0.0`: no shims, aliases, old-format readers, or migrations kept for old data (`owner-workflow` rule).
 - Dev uses `apps/api/.env.local` (API port **3000**); the web dev server runs on **4000**.
 
 ## Where to Look
@@ -80,17 +78,16 @@ After bumping `@biomejs/biome` in the catalog, run `pnpm biome migrate --write` 
 | Kind | Location |
 | --- | --- |
 | Rules | `.claude/rules/*.md`, loaded by path |
-| Skills | `.claude/skills/`: `/solve-issue`, `/sandbox-setup`, `/add-domain`, `/architecture`, `/api-response-patterns`, `/bruno-tests`, `/dotted-error-messages`, `/undraw-illustrations`, `/agent-workflows`, `/feature-conductor`, `/version-bump` |
+| Skills | `.claude/skills/`: `/add-domain`, `/architecture`, `/api-response-patterns`, `/bruno-tests`, `/dotted-error-messages`, `/undraw-illustrations`, `/agent-workflows`, `/feature-conductor` |
 | Hooks | `.claude/hooks/deny-migration-edits.py`, wired in `.claude/settings.json` |
 | Permissions | `.claude/settings.json`: checks pre-allowed; infrastructure and database commands ask first |
 
-Agents other than Claude Code start at [AGENTS.md](./AGENTS.md), which points here. Read the `owner-workflow` rule first: it holds the owner's standing rules for issues, pull requests, merging, compatibility, and writing. Use `/solve-issue` for every issue and `/sandbox-setup` on a fresh machine. Use skills when adding domains, API routes, Bruno tests, or reviewing layer boundaries. Use `/agent-workflows` whenever you plan or run multiple agents, reviews, or CI jobs: it holds the owner's standing limits (2 agents at a time, risk-based reviews, model tiers, smallest CI runners). Use `/feature-conductor` whenever you plan or build a feature that spans several files or steps: the main session conducts, keeps the plan, interfaces, and high-risk code, and routes every other task to the cheapest model tier that holds the quality bar (Rust compile and lint fix loops go to Haiku). Dotted keys are for logs and infrastructure errors only; client-facing `DomainError` messages stay human-readable.
+Use skills when adding domains, API routes, Bruno tests, or reviewing layer boundaries. Use `/agent-workflows` whenever you plan or run multiple agents, reviews, or CI jobs: it holds the owner's standing limits (2 agents at a time, risk-based reviews, model tiers, smallest CI runners). Use `/feature-conductor` whenever you plan or build a feature that spans several files or steps: the main session conducts, keeps the plan, interfaces, and high-risk code, and routes every other task to the cheapest model tier that holds the quality bar (Rust compile and lint fix loops go to Haiku). Dotted keys are for logs and infrastructure errors only; client-facing `DomainError` messages stay human-readable.
 
 ## Project Rules
 
 | Rule | Topic |
 | --- | --- |
-| `owner-workflow` | Always loaded: issues as the tracker, one issue per pull request, merge when green, no backward compatibility before 1.0, no em-dashes, public repository |
 | `import-paths` | TypeScript alias imports; no `./` or `../` |
 | `rust-imports` | `crate::` paths; no `super::` outside test modules |
 | `naming` | Short names; no `From` / `Of` connectors in function names |
@@ -102,6 +99,5 @@ Agents other than Claude Code start at [AGENTS.md](./AGENTS.md), which points he
 | `document-titles` | `RustInit \| <Action>` via `PageTitle` |
 | `shared-css-styles` | Shared Tailwind classes in `main.css`, not TS exports |
 | `parallel-db-reads` | Parallel SELECTs outside transactions, bounded by the pool |
-| `no-third-party-requests` | Clients and API talk only to servers a person or operator connects; no CDNs, fonts, analytics, tracking |
 | `model-routing` | Free fixes first, the Rust compile and lint loop on a small model, Cargo habits that avoid rebuilds |
 | `rsauth` | Sign-in, sessions, and roles come from rsauth; no auth code from scratch |
