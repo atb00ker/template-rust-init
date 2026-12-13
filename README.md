@@ -103,6 +103,8 @@ This copies everything (excluding `target`, `node_modules`, `.git`, and build ou
 - `RustInit` display name -> the `--title` value
 - `app.rustinit` Tauri identifier -> `app.myapp` (letters and digits only, as Android requires)
 
+It leaves out what belongs to the template itself: `docs/brand` (the RustInit brand kit), `docs/product` (the template's own idea and requirements), `docs/template` (the list of repos that share its conventions), and the bootstrap script. The README starts with a plain title; add the project's own brand kit under `docs/brand/`. `LICENSE` is copied unchanged.
+
 Pass `--no-native` for an API and web only project: it leaves out `apps/dap`, `apps/apk`, `apps/ios`, `packages/native`, `native.mk`, and the `native.yml` workflow (run `make install` afterwards to refresh `pnpm-lock.yaml`).
 Pass `--skip-git-init` to keep your own git setup.
 
@@ -142,6 +144,8 @@ See [docs/env.md](./docs/env.md) for the full reference. `make setup` copies `ap
 - **Environment variables**: [docs/env.md](./docs/env.md)
 - **OpenAPI / Swagger**: [docs/openapi.md](./docs/openapi.md)
 - **Deployment**: [container](./docs/deployment-container.md) or [AWS Lambda](./docs/deployment-lambda.md)
+- **Shared conventions** (what flows from this template to other repos, and how): [docs/template/README.md](./docs/template/README.md)
+- **Product**: [idea](./docs/product/idea.md), [requirements](./docs/product/requirements.md)
 - **Brand and logo**: [docs/brand/README.md](./docs/brand/README.md)
 - **Claude Code**: [CLAUDE.md](./CLAUDE.md)
   - **Rules** (auto-applied by path): `.claude/rules/*.md`
