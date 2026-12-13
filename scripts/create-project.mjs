@@ -17,10 +17,12 @@
  *        rustinit-    -> <project-name>-      (Cargo package names)
  *        rustinit_    -> <project_name>_      (Rust crate identifiers)
  *        rustinit     -> <project_name>       (database name, root package name)
- *   3. With --no-native, leaves out the Tauri apps (apps/dap, apps/apk, apps/ios,
+ *   3. Leaves out what describes the template itself (its brand kit, product docs, this
+ *      script) and gives the README a plain header with the new title.
+ *   4. With --no-native, leaves out the Tauri apps (apps/dap, apps/apk, apps/ios,
  *      packages/native, native.mk, and their workflow) for API and web only projects.
- *   4. Formats the Rust code again (`cargo fmt`), since new crate names reorder imports.
- *   5. Optionally initializes a fresh git repository.
+ *   5. Formats the Rust code again (`cargo fmt`), since new crate names reorder imports.
+ *   6. Optionally initializes a fresh git repository.
  */
 
 import { execFileSync } from "node:child_process";
@@ -42,6 +44,19 @@ const NATIVE_PATHS = [
   "native.mk",
   ".github/workflows/native.yml",
 ];
+
+// The template's own identity: every new project starts without these and adds its own.
+const TEMPLATE_ONLY_PATHS = [
+  "docs/brand",
+  "docs/product",
+  "docs/template",
+  "scripts/create-project.mjs",
+];
+
+const TEMPLATE_DOCS_URL = "https://github.com/host39/template-rust-init/blob/main/docs/template/";
+
+// Files copied as they are: the license notice names the template's copyright holder.
+const VERBATIM_FILES = new Set(["LICENSE"]);
 
 // File extensions / names whose contents we rewrite tokens in.
 const TEXT_FILE_PATTERN =
@@ -110,6 +125,7 @@ async function collectFiles(dir) {
 
 function isTextFile(path) {
   const name = path.split("/").pop() ?? "";
+  if (VERBATIM_FILES.has(name)) return false;
   return TEXT_FILE_NAMES.has(name) || TEXT_FILE_PATTERN.test(name);
 }
 
@@ -129,6 +145,34 @@ async function rewriteTokens(root, rewrite) {
     }
   }
   return rewritten;
+}
+
+/** Drops the template's logo header, bootstrap section, and brand link from the README. */
+function trimReadme(text, title) {
+  const header = `# ${title}\n\nStarted from [Rust Initialization](https://github.com/host39/template-rust-init): a Rust (axum) API and a React web app on a clean, domain-driven structure. Describe what this project does here.\n`;
+  const body = text.slice(text.indexOf("\n---\n"));
+  return `${header}${body}`
+    .replace(/\n## Bootstrapping a New Project\n[\s\S]*?\n---\n/, "\n")
+    .replace(/^- \*\*Brand and logo\*\*.*\n/m, "")
+    .replace(/^- \*\*Product\*\*.*\n/m, "")
+    .replace(/\nProjects created with `scripts\/create-project\.mjs`.*\n/, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/\n+$/, "\n");
+}
+
+/** Removes the template's own identity from a new project. */
+async function dropTemplateOnly(targetPath, title) {
+  for (const rel of TEMPLATE_ONLY_PATHS) {
+    await rm(join(targetPath, rel), { recursive: true, force: true });
+  }
+  const readme = join(targetPath, "README.md");
+  await writeFile(readme, trimReadme(await readFile(readme, "utf8"), title));
+  // The shared-conventions guide stays in the template; new projects link to it there.
+  for (const rel of ["README.md", "CLAUDE.md"]) {
+    const file = join(targetPath, rel);
+    const text = await readFile(file, "utf8");
+    await writeFile(file, text.replaceAll("./docs/template/", TEMPLATE_DOCS_URL));
+  }
 }
 
 async function main() {
@@ -184,6 +228,8 @@ async function main() {
       return !segments.some((segment) => EXCLUDED_DIRS.has(segment));
     },
   });
+
+  await dropTemplateOnly(targetPath, title);
 
   if (flags["no-native"]) {
     for (const rel of NATIVE_PATHS) {
