@@ -11,7 +11,7 @@
 [![sqlx](https://img.shields.io/badge/sqlx-Postgres-336791?logo=postgresql&logoColor=white)](https://github.com/launchbadge/sqlx)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![pnpm](https://img.shields.io/badge/pnpm-10-f69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
-[![Biome](https://img.shields.io/badge/Biome-2.5-60A5FA?logo=biome&logoColor=white)](https://biomejs.dev/)
+[![Biome](https://img.shields.io/badge/Biome-2.6-60A5FA?logo=biome&logoColor=white)](https://biomejs.dev/)
 [![Docker](https://img.shields.io/badge/Docker-Postgres-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-lightgrey)](./LICENSE)
 
@@ -145,7 +145,8 @@ See [docs/env.md](./docs/env.md) for the full reference. `make setup` copies `ap
 - **Brand and logo**: [docs/brand/README.md](./docs/brand/README.md)
 - **Claude Code**: [CLAUDE.md](./CLAUDE.md)
   - **Rules** (auto-applied by path): `.claude/rules/*.md`
-  - **Skills** (on demand): `/add-domain`, `/architecture`, `/api-response-patterns`, `/bruno-tests`, `/dotted-error-messages`, `/undraw-illustrations` in `.claude/skills/`
+  - **Skills** (on demand): `/add-domain`, `/architecture`, `/api-response-patterns`, `/bruno-tests`, `/dotted-error-messages`, `/undraw-illustrations`, `/agent-workflows`, `/feature-conductor`, `/version-bump` in `.claude/skills/`
+  - **Hooks**: `.claude/hooks/`, wired in `.claude/settings.json`
 
 ---
 
