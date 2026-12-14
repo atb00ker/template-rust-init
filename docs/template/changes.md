@@ -4,4 +4,5 @@ One row per change that moved upstream or flowed downstream, newest first. "n/a"
 
 | Date | Change | From | Template | copilot | rsauth |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 | `brand-kit` skill: kit layout and README header for every repo | Brand layout issues across host39 | #PRNUM | n/a (copy on next sync) | n/a (copy on next sync) |
 | 2026-12-13 | `parallel-db-reads`: read inside the transaction when a decision is made under a lock | rsauth (first registration, last-administrator guard) | #27 | [copilot#36](https://github.com/host39/copilot/pull/36) | Source; keeps its own examples |

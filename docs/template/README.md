@@ -17,7 +17,7 @@ Add a row when a new repo starts from the template (`scripts/create-project.mjs`
 | --- | --- | --- |
 | Layout and layering | `apps/` vs `packages/`, DDD layers, `boundaries.config.mjs` rules, ADR-001 to ADR-004 | Domain crates, the repo's own ADRs from 005 on |
 | `.claude/rules/` | Rules that name no product: `naming`, `rust-imports`, `import-paths`, `structured-logging`, `parallel-db-reads`, `postgres-column-alignment`, `markdown-*`, `model-routing`, `no-migration-edits`, `rsauth` | Sections that name the product's own types, tables, or promises (for example rsauth's "Generic Names Only" and "Facade Surface") |
-| `.claude/skills/` | `agent-workflows`, `feature-conductor`, `version-bump`, plus the app skills (`add-domain`, `architecture`, `api-response-patterns`, `bruno-tests`, `dotted-error-messages`, `undraw-illustrations`) for app repos | Skills about one product's content or domain |
+| `.claude/skills/` | `agent-workflows`, `feature-conductor`, `version-bump`, `brand-kit`, plus the app skills (`add-domain`, `architecture`, `api-response-patterns`, `bruno-tests`, `dotted-error-messages`, `undraw-illustrations`) for app repos | Skills about one product's content or domain |
 | Tooling | `Makefile` targets, `scripts/lint-rust-imports.sh`, `scripts/boundaries.mjs`, Biome, markdownlint, CI job layout | Extra jobs and scripts the product needs |
 | Identity | Nothing: `docs/brand`, `docs/product`, and the README header are per repo | Brand kit, product docs, `LICENSE` choice |
 

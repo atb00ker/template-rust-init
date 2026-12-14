@@ -1,6 +1,6 @@
 # RustInit Brand Kit
 
-v1.0, December 2026. The brand for **RustInit** (`template-rust-init`), a full-stack starter: a Rust (axum) API and a React web app on a clean, layered structure.
+The brand for **RustInit** (`template-rust-init`), a full-stack starter: a Rust (axum) API and a React web app on a clean, layered structure.
 
 The mark is **Layers**: three stacked layers for the template's clean, domain-driven structure (core, adapters, apps), with Ember on top.
 
