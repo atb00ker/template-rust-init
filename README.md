@@ -149,7 +149,7 @@ See [docs/env.md](./docs/env.md) for the full reference. `make setup` copies `ap
 - **Brand and logo**: [docs/brand/README.md](./docs/brand/README.md)
 - **Claude Code**: [CLAUDE.md](./CLAUDE.md)
   - **Rules** (auto-applied by path): `.claude/rules/*.md`
-  - **Skills** (on demand): `/add-domain`, `/architecture`, `/api-response-patterns`, `/bruno-tests`, `/dotted-error-messages`, `/undraw-illustrations`, `/brand-kit`, `/code-cleanup`, `/code-quality`, `/security-check`, `/agent-workflows`, `/feature-conductor`, `/version-bump` in `.claude/skills/`
+  - **Skills** (on demand): `/add-domain`, `/architecture`, `/api-response-patterns`, `/bruno-tests`, `/dotted-error-messages`, `/undraw-illustrations`, `/brand-kit`, `/code-quality`, `/security-check`, `/agent-workflows`, `/feature-conductor`, `/version-bump` in `.claude/skills/`
   - **Hooks**: `.claude/hooks/`, wired in `.claude/settings.json`
 
 ---

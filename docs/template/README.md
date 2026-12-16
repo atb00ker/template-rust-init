@@ -8,6 +8,7 @@ How the template and the repositories started from it share architecture, agent 
 | --- | --- | --- |
 | [host39/copilot](https://github.com/host39/copilot) | App (API, web, Tauri) | Everything shared |
 | [host39/rsauth](https://github.com/host39/rsauth) | Rust library (`crates/`, no web app) | Rust, database, Markdown, and agent conventions; no web, contracts-app, or app-layout ones |
+| [host39/taskies](https://github.com/host39/taskies) | App (API, web, MCP, Tauri) | Everything shared |
 
 Add a row when a new repo starts from the template (`scripts/create-project.mjs`) or adopts its conventions.
 
@@ -16,8 +17,8 @@ Add a row when a new repo starts from the template (`scripts/create-project.mjs`
 | Part | Shared (lives here, flows down) | Local (stays in the downstream repo) |
 | --- | --- | --- |
 | Layout and layering | `apps/` vs `packages/`, DDD layers, `boundaries.config.mjs` rules, ADR-001 to ADR-004 | Domain crates, the repo's own ADRs from 005 on |
-| `.claude/rules/` | Rules that name no product: `naming`, `rust-imports`, `import-paths`, `structured-logging`, `parallel-db-reads`, `postgres-column-alignment`, `markdown-*`, `model-routing`, `no-migration-edits`, `rsauth` | Sections that name the product's own types, tables, or promises (for example rsauth's "Generic Names Only" and "Facade Surface") |
-| `.claude/skills/` | `agent-workflows`, `feature-conductor`, `version-bump`, `brand-kit`, `code-cleanup`, `code-quality`, `security-check`, plus the app skills (`add-domain`, `architecture`, `api-response-patterns`, `bruno-tests`, `dotted-error-messages`, `undraw-illustrations`) for app repos | Skills about one product's content or domain |
+| `.claude/rules/` | Rules that name no product: `no-backward-compat`, `code-quality`, `rust-imports`, `import-paths`, `structured-logging`, `parallel-db-reads`, `postgres-column-alignment`, `markdown-*`, `model-routing`, `migrations`, `rsauth` | Sections that name the product's own types, tables, or promises (for example rsauth's "Generic Names Only" and "Facade Surface") |
+| `.claude/skills/` | `agent-workflows`, `feature-conductor`, `version-bump`, `brand-kit`, `code-quality` (with `naming.md`, `cleanup.md`, `examples/`), `security-check`, plus the app skills (`add-domain`, `architecture`, `api-response-patterns`, `bruno-tests`, `dotted-error-messages`, `undraw-illustrations`) for app repos | Skills about one product's content or domain |
 | Tooling | `Makefile` targets, `scripts/lint-rust-imports.sh`, `scripts/boundaries.mjs`, Biome, markdownlint, CI job layout | Extra jobs and scripts the product needs |
 | Identity | Nothing: `docs/brand`, `docs/product`, and the README header are per repo | Brand kit, product docs, `LICENSE` choice |
 
@@ -44,7 +45,7 @@ There is no automation on purpose: the requirements leave the mechanism open, th
 From a workspace with the template and a downstream repo side by side, diff a shared file with the names swapped:
 
 ```bash
-diff <(sed 's/copilot/rustinit/g' ../copilot/.claude/rules/naming.md) .claude/rules/naming.md
+diff <(sed 's/copilot/rustinit/g' ../copilot/.claude/skills/code-quality/naming.md) .claude/skills/code-quality/naming.md
 ```
 
 Lines that differ in more than names are candidates for this process.
