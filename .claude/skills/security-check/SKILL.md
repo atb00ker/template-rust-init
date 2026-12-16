@@ -53,6 +53,7 @@ Rank each finding:
 
 - Critical and High: fix in this work, each with a test that fails before the fix.
 - Medium and Low: fix when small; otherwise file an issue per finding with the file, the risk, and a suggested fix.
+- Fixes follow the always-on `no-backward-compat` and `code-quality` rules: no compatibility paths kept for the vulnerable behavior.
 - Do not publish exploit details for an unfixed Critical or High finding in a public issue. Tell the owner and fix it first.
 
 ## Done When
