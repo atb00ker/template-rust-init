@@ -4,7 +4,7 @@ Monorepo starter: Rust (axum) API + Rsbuild/React web on clean/DDD layering. Hea
 
 ## Shared Working Agreement
 
-Read the [DotMCP](https://github.com/atb00ker/dotmcp/blob/main/CLAUDE.md) for delivery preferences and load only the linked skills relevant to the task. Use this checkout for commands, product requirements and path-specific rules. DotMCP is private. If you lack access, use these local instructions and an exported brief supplied by the owner.
+Read the [DotMCP development working agreement](https://github.com/atb00ker/dotmcp/blob/main/development/CLAUDE.md) for delivery preferences and load only the linked skills relevant to the task. Use this checkout for commands, product requirements and path-specific rules. DotMCP is private. If you lack access, use these local instructions and an exported brief supplied by the owner.
 
 Plan substantial work first. Keep one named worker per major workstream, at most two concurrently. Test locally, integrate related changes into one reviewable PR and verify the merged tree before cleanup. Never delete main or the default branch. The Husky pre-push hook guards remote deletions. Use `scripts/delete-merged-branch` for local branches merged by ancestry. Confirm the remote default with `git remote set-head origin --auto` after a default branch change.
 
