@@ -34,9 +34,4 @@ impl ApiContext {
 
         Ok(Self { config, app, db })
     }
-
-    /// Releases resources. Call once the server has stopped accepting requests.
-    pub async fn close(self) {
-        rustinit_database::close(&self.db).await;
-    }
 }

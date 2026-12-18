@@ -1,32 +1,14 @@
-import Home from "@web/routes/home/page";
-import NotFoundPage from "@web/routes/not-found/page";
-import type { ComponentType } from "react";
-import { Route, Routes } from "react-router-dom";
 import "@web/assets/styles/main.css";
+import HomePage from "@web/routes/home/page";
+import NotFoundPage from "@web/routes/not-found/page";
 import path from "@web/routes/path";
-
-type RouteConfig = {
-  path: string;
-  element: ComponentType;
-};
-
-const routes: RouteConfig[] = [
-  {
-    path: path.home,
-    element: Home,
-  },
-  {
-    path: path.notFound,
-    element: NotFoundPage,
-  },
-];
+import { Route, Routes } from "react-router-dom";
 
 export function AppRouter() {
   return (
     <Routes>
-      {routes.map(({ path: routePath, element: Element }) => (
-        <Route key={routePath} path={routePath} element={<Element />} />
-      ))}
+      <Route path={path.home} element={<HomePage />} />
+      <Route path={path.notFound} element={<NotFoundPage />} />
     </Routes>
   );
 }

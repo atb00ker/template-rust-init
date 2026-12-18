@@ -10,9 +10,9 @@ const HomePage = () => {
     let cancelled = false;
 
     fetchHealth()
-      .then((data) => {
+      .then((health) => {
         if (!cancelled) {
-          setStatus(data.status);
+          setStatus(health.status);
         }
       })
       .catch(() => {

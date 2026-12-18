@@ -3,8 +3,10 @@
 use sqlx::AssertSqlSafe;
 
 use crate::operations::describe::SCHEMA_TABLES;
-use crate::operations::readonly::constants::{READONLY_ROLE, READONLY_STATEMENT_TIMEOUT};
 use crate::types::DbPool;
+
+pub const READONLY_ROLE: &str = "readonly";
+const STATEMENT_TIMEOUT: &str = "30s";
 
 #[derive(Debug, thiserror::Error)]
 pub enum GrantError {
@@ -19,7 +21,7 @@ pub enum GrantError {
 }
 
 /// `GRANT SELECT` for one table, limited to the columns that are not omitted.
-pub fn select_grant(
+fn select_grant(
     table: &str,
     all_columns: &[String],
     omitted_columns: &[&str],
@@ -55,7 +57,7 @@ pub fn select_grant(
 
 /// Statements that create or update the role. `table_grants` sit between the blanket revoke and
 /// the default privileges.
-pub fn statements(
+fn statements(
     database: &str,
     password: &str,
     table_grants: Vec<String>,
@@ -78,7 +80,7 @@ pub fn statements(
         format!("GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO {role};"),
         format!("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON SEQUENCES TO {role};"),
         format!("ALTER ROLE {role} SET default_transaction_read_only = on;"),
-        format!("ALTER ROLE {role} SET statement_timeout = '{READONLY_STATEMENT_TIMEOUT}';"),
+        format!("ALTER ROLE {role} SET statement_timeout = '{STATEMENT_TIMEOUT}';"),
         "REVOKE ALL ON FUNCTION pg_catalog.pg_sleep(double precision) FROM PUBLIC;".to_owned(),
         "REVOKE ALL ON FUNCTION pg_catalog.pg_terminate_backend(integer, bigint) FROM PUBLIC;"
             .to_owned(),

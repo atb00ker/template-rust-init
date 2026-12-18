@@ -6,10 +6,9 @@ import React, { Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
-const rootEl = document.getElementById("root");
-if (rootEl) {
-  const root = ReactDOM.createRoot(rootEl);
-  root.render(
+const container = document.getElementById("root");
+if (container) {
+  ReactDOM.createRoot(container).render(
     <React.StrictMode>
       <BrowserRouter>
         <ErrorBoundary>
