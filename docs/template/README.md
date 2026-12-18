@@ -2,7 +2,7 @@
 
 How the template and the repositories started from it share architecture, agent skills, and rules. The template is the upstream; every other repo is a downstream that takes only what applies to it. See [requirements](../product/requirements.md) for why.
 
-The [DotMCP](https://github.com/atb00ker/dotmcp) owns cross-project preferences, agent routing and portable hooks. Keep this template responsible for runnable defaults, checks and local skills. When a guard changes, compare the rulebook hook with the copy here and rerun its tests before syncing downstream.
+[DotMCP development](https://github.com/atb00ker/dotmcp/tree/main/development) owns shared development preferences, agent routing and portable hooks. Keep this template responsible for runnable defaults, checks and local skills. When a guard changes, compare the rulebook hook with the copy here and rerun its tests before syncing downstream.
 
 ## Downstream Repositories
 
