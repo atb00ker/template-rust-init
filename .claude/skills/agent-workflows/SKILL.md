@@ -5,7 +5,7 @@ description: Coordinate agents, resumable work, risk review, verification and CI
 
 # Agent Workflows
 
-Use the [working agreement](https://github.com/atb00ker/rulebook/blob/main/CLAUDE.md) for owner preferences. This skill describes how to apply it locally.
+Use the [working agreement](https://github.com/atb00ker/dotmcp/blob/main/CLAUDE.md) for owner preferences. This skill describes how to apply it locally.
 
 ## Work Ownership
 
