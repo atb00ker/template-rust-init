@@ -2,6 +2,8 @@
 
 How the template and the repositories started from it share architecture, agent skills, and rules. The template is the upstream; every other repo is a downstream that takes only what applies to it. See [requirements](../product/requirements.md) for why.
 
+The [rulebook](https://github.com/atb00ker/rulebook) owns cross-project preferences, agent routing and portable hooks. Keep this template responsible for runnable defaults, checks and local skills. When a guard changes, compare the rulebook hook with the copy here and rerun its tests before syncing downstream.
+
 ## Downstream Repositories
 
 | Repo | Kind | Takes |

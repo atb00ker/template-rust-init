@@ -1,14 +1,24 @@
-//! Long-running HTTP server (the default entrypoint).
+//! HTTP server and one-shot migration command.
 
 use std::process::ExitCode;
 
 use rustinit_api::helpers::bootstrap::ApiContext;
 use rustinit_core::BoxError;
+use rustinit_database::operations::migrate;
 use tokio::net::TcpListener;
 
 #[tokio::main]
-async fn main() -> ExitCode {
-    let context = match ApiContext::create() {
+async fn main() -> Result<ExitCode, BoxError> {
+    let mut args = std::env::args_os().skip(1);
+    match (args.next(), args.next()) {
+        (None, None) => Ok(run().await),
+        (Some(command), None) if command == "migrate" => Ok(migrate::execute().await),
+        _ => Err("usage: server [migrate]".into()),
+    }
+}
+
+async fn run() -> ExitCode {
+    let context = match ApiContext::create().await {
         Ok(context) => context,
         Err(error) => {
             // The logger may not be installed yet, so this is the one place that writes to stderr.

@@ -1,8 +1,8 @@
-//! Composition root: parse configuration, install the logger, create the database pool, and
-//! build the app. Every entrypoint starts here.
+//! The composition root prepares the schema before building the HTTP app.
 
 use axum::Router;
 use rustinit_core::BoxError;
+use rustinit_database::operations::migrate;
 use rustinit_database::{DbPool, Env};
 use rustinit_logger::LoggerOptions;
 
@@ -17,7 +17,7 @@ pub struct ApiContext {
 
 impl ApiContext {
     /// Builds the context from the process environment. Must run inside a Tokio runtime.
-    pub fn create() -> Result<Self, BoxError> {
+    pub async fn create() -> Result<Self, BoxError> {
         let config = AppConfig::parse(&Env::load())?;
         rustinit_logger::init(LoggerOptions {
             environment: config.environment,
@@ -25,6 +25,7 @@ impl ApiContext {
         })?;
 
         let db = rustinit_database::create_pool(&config.db);
+        migrate::prepare(&db, config.auto_migrate).await?;
         let app = create_app(AppDependencies {
             config: config.clone(),
             db: db.clone(),

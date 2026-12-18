@@ -27,8 +27,8 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { cp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { cp, lstat, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const TEMPLATE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -69,6 +69,7 @@ const TEXT_FILE_NAMES = new Set([
   "Makefile",
   "Dockerfile",
   "pre-commit",
+  "pre-push",
 ]);
 
 function parseArgs(argv) {
@@ -175,6 +176,16 @@ async function dropTemplateOnly(targetPath, title) {
   }
 }
 
+// Keep local credentials, build output and machine-specific hooks out of a new project.
+function isPrivatePath(rel) {
+  const segments = rel.split("/");
+  const name = segments.at(-1);
+  if (segments.some((part) => EXCLUDED_DIRS.has(part))) return true;
+  if (name === ".env" || name.startsWith(".env.")) return !/^\.env\.(example|sample)$/.test(name);
+  if (/\.(env|pem|key)$/i.test(name) || name === "CLAUDE.local.md") return true;
+  return rel === ".claude/settings.local.json" || rel === ".husky/_";
+}
+
 async function main() {
   const { positionals, flags } = parseArgs(process.argv.slice(2));
   const target = positionals[0];
@@ -218,14 +229,13 @@ async function main() {
 
   await cp(TEMPLATE_ROOT, targetPath, {
     recursive: true,
-    filter: (src) => {
-      const rel = src.slice(TEMPLATE_ROOT.length + 1);
+    filter: async (src) => {
+      const rel = src
+        .slice(TEMPLATE_ROOT.length + 1)
+        .split(sep)
+        .join("/");
       if (!rel) return true;
-      const segments = rel.split("/");
-      const name = segments.at(-1) ?? "";
-      // Local env files hold machine-specific values and secrets; `make setup` recreates them.
-      if (name === ".env" || /^\.env.*\.local$/.test(name)) return false;
-      return !segments.some((segment) => EXCLUDED_DIRS.has(segment));
+      return !isPrivatePath(rel) && !(await lstat(src)).isSymbolicLink();
     },
   });
 
@@ -273,7 +283,7 @@ async function main() {
 
   if (!flags["skip-git-init"]) {
     try {
-      execFileSync("git", ["init"], { cwd: targetPath, stdio: "ignore" });
+      execFileSync("git", ["init", "--initial-branch=main"], { cwd: targetPath, stdio: "ignore" });
       console.log("Initialized a new git repository.");
     } catch {
       console.warn("Could not initialize git repository (git not available?).");
