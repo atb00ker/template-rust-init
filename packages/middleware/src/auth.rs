@@ -38,10 +38,9 @@ pub async fn auth(
     let header = request
         .headers()
         .get(AUTHORIZATION)
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_owned);
+        .and_then(|value| value.to_str().ok());
 
-    match verifier.verify(header.as_deref()).await {
+    match verifier.verify(header).await {
         Ok(principal) => {
             request.extensions_mut().insert(UserId(principal.user_id));
             next.run(request).await

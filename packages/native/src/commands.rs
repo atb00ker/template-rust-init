@@ -12,16 +12,12 @@ pub struct AppInfo {
 }
 
 /// The app's version and the platform it runs on.
-pub fn info() -> AppInfo {
+#[tauri::command]
+pub fn app_info() -> AppInfo {
     AppInfo {
         version: env!("CARGO_PKG_VERSION"),
         platform: std::env::consts::OS,
     }
-}
-
-#[tauri::command]
-pub fn app_info() -> AppInfo {
-    info()
 }
 
 #[cfg(test)]
@@ -30,7 +26,7 @@ mod tests {
 
     #[test]
     fn reports_version_and_platform() {
-        let info = info();
+        let info = app_info();
         assert_eq!(info.version, env!("CARGO_PKG_VERSION"));
         assert_eq!(info.platform, std::env::consts::OS);
     }

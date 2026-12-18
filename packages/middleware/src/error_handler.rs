@@ -60,7 +60,7 @@ pub async fn not_found() -> Response {
     .into_response()
 }
 
-pub fn status_code(error: &DomainError) -> StatusCode {
+fn status_code(error: &DomainError) -> StatusCode {
     match error {
         DomainError::Forbidden { .. } => StatusCode::FORBIDDEN,
         DomainError::EntityNotFound { .. } => StatusCode::NOT_FOUND,
@@ -70,7 +70,7 @@ pub fn status_code(error: &DomainError) -> StatusCode {
     }
 }
 
-pub fn format_error(error: &DomainError) -> ErrorResponse {
+fn format_error(error: &DomainError) -> ErrorResponse {
     match error {
         DomainError::Forbidden { message, .. } => ErrorResponse {
             error: message.clone(),

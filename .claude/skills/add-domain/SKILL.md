@@ -102,8 +102,8 @@ Core must **not** depend on contracts; map between entity and DTO in the API.
 
 - Add the path to `apps/web/src/api/endpoints.ts`.
 - `apps/web/src/api/routes/<name>s.ts`: `fetchWidgets()` etc. via `apiFetch` + the contract schema.
-- `apps/web/src/routes/<name>s/page.tsx` (default export) with `<PageTitle page="Widgets" />`; add a path constant in `apps/web/src/routes/path.tsx` and an entry in `apps/web/src/routes/index.tsx`.
-- Status, empty, and error states: reuse `ErrorView` / `CenteredPage`; `/undraw-illustrations` for new art.
+- `apps/web/src/routes/<name>s/page.tsx` (default export) with `<PageTitle page="Widgets" />`; add a path constant in `apps/web/src/routes/path.ts` and a `<Route>` in `apps/web/src/routes/index.tsx`.
+- Status, empty, and error states: reuse `CenteredPage` and `ErrorView` (give it props when a page needs its own text); `/undraw-illustrations` for new art.
 
 Use HTTP for API calls. Import product DTOs through `@rustinit/contracts`. [ADR-005](../../../docs/adr/005-authentication-with-rsauth.md) covers provider contracts.
 

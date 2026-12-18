@@ -21,7 +21,6 @@ async fn run() -> ExitCode {
     let context = match ApiContext::create().await {
         Ok(context) => context,
         Err(error) => {
-            // The logger may not be installed yet, so this is the one place that writes to stderr.
             #[expect(
                 clippy::print_stderr,
                 reason = "the logger is not installed yet, so stderr is the only output"
@@ -43,21 +42,20 @@ async fn run() -> ExitCode {
 }
 
 async fn serve(context: ApiContext) -> Result<(), BoxError> {
-    let host = context.config.host.clone();
-    let port = context.config.port;
-    let listener = TcpListener::bind((host.as_str(), port)).await?;
+    let ApiContext { config, app, db } = context;
+    let listener = TcpListener::bind((config.host.as_str(), config.port)).await?;
     tracing::info!(
-        host,
-        port,
-        environment = %context.config.environment,
+        host = config.host,
+        port = config.port,
+        environment = %config.environment,
         "api.server.listening"
     );
 
-    axum::serve(listener, context.app.clone())
+    axum::serve(listener, app)
         .with_graceful_shutdown(shutdown())
         .await?;
 
-    context.close().await;
+    db.close().await;
     tracing::info!("api.server.stopped");
     Ok(())
 }

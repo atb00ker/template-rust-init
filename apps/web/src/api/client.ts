@@ -3,7 +3,7 @@ import { API_URL } from "@web/config";
 import { log } from "@web/logging";
 
 type ResponseSchema<T> = {
-  parse: (data: unknown) => T;
+  parse: (body: unknown) => T;
 };
 
 export class ApiError extends Error {
@@ -18,20 +18,22 @@ export class ApiError extends Error {
   }
 }
 
-async function readError(res: Response): Promise<ApiError> {
-  const requestId = res.headers.get(REQUEST_ID_HEADER) ?? undefined;
-  const parsed = errorResponseSchema.safeParse(await res.json().catch(() => undefined));
-  const message = parsed.success ? parsed.data.error : `Request failed with status ${res.status}`;
-  return new ApiError(message, res.status, parsed.data?.code, requestId);
+async function readError(response: Response): Promise<ApiError> {
+  const requestId = response.headers.get(REQUEST_ID_HEADER) ?? undefined;
+  const parsed = errorResponseSchema.safeParse(await response.json().catch(() => undefined));
+  const message = parsed.success
+    ? parsed.data.error
+    : `Request failed with status ${response.status}`;
+  return new ApiError(message, response.status, parsed.data?.code, requestId);
 }
 
-export async function apiFetch<T>(path: string, schema?: ResponseSchema<T>): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+export async function apiFetch<T>(path: string, schema: ResponseSchema<T>): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
     headers: { [REQUEST_ID_HEADER]: crypto.randomUUID() },
   });
 
-  if (!res.ok) {
-    const error = await readError(res);
+  if (!response.ok) {
+    const error = await readError(response);
     log("warn", "web.api.request.failed", {
       path,
       status: error.status,
@@ -41,6 +43,5 @@ export async function apiFetch<T>(path: string, schema?: ResponseSchema<T>): Pro
     throw error;
   }
 
-  const data: unknown = await res.json();
-  return schema ? schema.parse(data) : (data as T);
+  return schema.parse(await response.json());
 }

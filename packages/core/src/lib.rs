@@ -16,8 +16,6 @@ pub use crate::adapters::{NoopTokenVerifier, RejectingTokenVerifier};
 pub use crate::ports::logger::LogLevel;
 pub use crate::ports::token_verifier::{Principal, TokenVerifier};
 // Shared errors and types
-pub use crate::shared::constants::{DEFAULT_PAGE_OFFSET, DEFAULT_PAGE_SIZE};
+pub use crate::shared::constants::DEFAULT_PAGE_SIZE;
 pub use crate::shared::errors::{BoxError, Context, DomainError, DomainResult};
-pub use crate::shared::types::{
-    Environment, PaginatedResult, PaginationOptions, SortDirection, SortOptions,
-};
+pub use crate::shared::types::{Environment, PaginatedResult, PaginationOptions};
