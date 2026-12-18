@@ -38,7 +38,9 @@ make setup          # install, copy .env.local files, start Postgres, migrate + 
 make dev            # Postgres, API on :3000 + web on :4000
 ```
 
-Open <http://localhost:4000>; the home page calls the API's `/health` endpoint and shows its status. The OpenAPI document is at <http://localhost:3000/doc> and Swagger UI at <http://localhost:3000/ui>.
+The API applies pending PostgreSQL migrations before listening. For manual deployment, see [migration settings](./docs/deployment-container.md#migrations).
+
+Open <http://localhost:4000>. The home page calls the API's `/health` endpoint and shows its status. The OpenAPI document is at <http://localhost:3000/doc> and Swagger UI at <http://localhost:3000/ui>.
 
 For a single app:
 
@@ -60,7 +62,7 @@ make dev-web        # web only on :4000
 | `make dev` | Start Postgres, then run API + web in parallel |
 | `make dev-api` | Start Postgres, then run the API only |
 | `make dev-web` | Run the web dev server only |
-| `make migrate` | Apply migrations + readonly grants |
+| `make migrate` | Apply migrations and optional readonly grants |
 | `make seed` | Apply local SQL seed files |
 | `make migrations` | Scaffold a migration pair (`name=create_widgets`) |
 | `make contracts` | Regenerate TypeScript bindings from the Rust contracts |
@@ -114,7 +116,7 @@ Pass `--skip-git-init` to keep your own git setup.
 
 | Path | Package | Responsibility |
 | --- | --- | --- |
-| `apps/api` | `rustinit-api` | axum HTTP adapter; composition root, OpenAPI routes, server and Lambda entrypoints |
+| `apps/api` | `rustinit-api` | axum HTTP server, composition root, OpenAPI routes and manual migration command |
 | `apps/web` | `@rustinit/web` | Rsbuild + React Router SPA (minimal placeholder); the UI every Tauri app loads |
 | `apps/dap` | `rustinit-dap` + `@rustinit/dap` | Tauri 2 shell for Linux, Windows, macOS ([README](./apps/dap/README.md)) |
 | `apps/apk` | `rustinit-apk` + `@rustinit/apk` | Tauri 2 shell for Android ([README](./apps/apk/README.md)) |
@@ -143,7 +145,7 @@ See [docs/env.md](./docs/env.md) for the full reference. `make setup` copies `ap
 - **Authentication**: [docs/adr/005-authentication-with-rsauth.md](./docs/adr/005-authentication-with-rsauth.md) (use rsauth, never hand-rolled auth)
 - **Environment variables**: [docs/env.md](./docs/env.md)
 - **OpenAPI / Swagger**: [docs/openapi.md](./docs/openapi.md)
-- **Deployment**: [container](./docs/deployment-container.md) or [AWS Lambda](./docs/deployment-lambda.md)
+- [Deploy the API container](./docs/deployment-container.md) with PostgreSQL and a reverse proxy for TLS
 - **Shared conventions** (what flows from this template to other repos, and how): [docs/template/README.md](./docs/template/README.md)
 - **Product**: [idea](./docs/product/idea.md), [requirements](./docs/product/requirements.md)
 - **Brand and logo**: [docs/brand/README.md](./docs/brand/README.md)

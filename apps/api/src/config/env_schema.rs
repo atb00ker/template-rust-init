@@ -10,6 +10,7 @@ pub struct AppConfig {
     pub port: u16,
     pub log_level: LogLevel,
     pub auth_disabled: bool,
+    pub auto_migrate: bool,
     /// Hostnames (or `.suffix` patterns) browsers may call the API from, besides localhost.
     pub cors_allowed_origins: Vec<String>,
     pub db: DbConfig,
@@ -25,6 +26,7 @@ impl AppConfig {
         let port = parser.parse_or::<u16>("PORT", 3000);
         let log_level = parser.parse_or("LOG_LEVEL", LogLevel::Info);
         let auth_disabled = parser.parse_or("AUTH_DISABLED", environment.is_local());
+        let auto_migrate = parser.parse_or("AUTO_MIGRATE", true);
         let cors_allowed_origins = parser
             .optional("CORS_ALLOWED_ORIGINS")
             .map(|value| comma_list(&value))
@@ -45,6 +47,7 @@ impl AppConfig {
             port,
             log_level,
             auth_disabled,
+            auto_migrate,
             cors_allowed_origins,
             db: DbConfig::parse(env)?,
         })
@@ -86,7 +89,24 @@ mod tests {
         assert_eq!(config.port, 3000);
         assert_eq!(config.log_level, LogLevel::Info);
         assert!(config.auth_disabled);
+        assert!(config.auto_migrate);
         assert!(config.cors_allowed_origins.is_empty());
+    }
+
+    #[test]
+    fn parses_auto_migrate() {
+        let parse = |value| {
+            AppConfig::parse(&env(&[
+                ("ENVIRONMENT", "production"),
+                ("AUTO_MIGRATE", value),
+            ]))
+        };
+        assert!(parse("true").expect("enabled").auto_migrate);
+        assert!(!parse("false").expect("manual mode").auto_migrate);
+        assert_eq!(
+            parse("never").expect_err("invalid").fields,
+            ["AUTO_MIGRATE"]
+        );
     }
 
     #[test]

@@ -1,37 +1,54 @@
 # Container Deployment
 
-[`apps/api/Dockerfile`](../apps/api/Dockerfile) builds a small Debian image with two binaries: `server` (the API) and `migrate` (migrations + readonly grants). The web app is a static bundle served separately.
+The [API image](../apps/api/Dockerfile) runs a static Rust server as UID and GID `10001`. The `scratch` image contains only `/server` and a CA bundle. It needs PostgreSQL and an external reverse proxy for HTTPS. Serve the web bundle separately.
 
-## Build
+## Build and Run
 
-From the repository root:
+Build from the repository root after reviewing the embedded SQL in `packages/database/migrations/`.
 
 ```bash
 docker build -f apps/api/Dockerfile -t rustinit-api .
 ```
 
-## Run
+Create the PostgreSQL database first. Store the [API environment](./env.md) outside the repository, for example in a protected `/etc/rustinit/api.env` file. Set `ENVIRONMENT=production`, keep authentication enabled and supply `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`. Use a hostname reachable from the container. PostgreSQL TLS verification defaults to on in production. For a private CA, mount its certificate read-only and set `DB_SSL_ROOT_CERT` to the path inside the container.
 
-Apply migrations first, as a one-off task, then start the API:
-
-```bash
-docker run --rm --env-file api.env rustinit-api migrate
-```
+For a reverse proxy running on the host, publish the HTTP port on loopback.
 
 ```bash
-docker run -d --env-file api.env -p 3000:3000 rustinit-api
+docker run -d --name rustinit-api --read-only \
+  --env-file /etc/rustinit/api.env \
+  -p 127.0.0.1:3000:3000 rustinit-api
+curl --fail http://127.0.0.1:3000/health/ready
 ```
 
-The image sets `HOST=0.0.0.0` and `PORT=3000`. Provide the remaining variables from [env.md](./env.md); in production set `ENVIRONMENT=production`, keep `AUTH_DISABLED=false`, and inject `DB_PASSWORD` from your secret store.
+Run the probe once the server logs `api.server.listening`. Terminate TLS at the proxy and forward requests to `http://127.0.0.1:3000`. For a proxy in Docker, use a shared private network and forward to `http://rustinit-api:3000` without publishing the port. Keep the API off the public network.
 
-Health checks:
+## Migrations
+
+By default (`AUTO_MIGRATE=true`), startup applies pending [migrations](./adr/002-database-migrations-and-seed.md) under a PostgreSQL advisory lock before binding the HTTP port. The database account needs schema migration privileges. Back up persistent data before upgrading. Startup never seeds data or changes roles.
+
+To use an API account without schema privileges, run a one-off command with separate migration credentials before starting each release.
+
+```bash
+docker run --rm --read-only --env-file /etc/rustinit/migrate.env rustinit-api migrate
+```
+
+This invokes `/server migrate` and exits. Supply the same database and environment settings as the API with a user allowed to apply SQL. Only set `DB_READONLY_USER` and `DB_READONLY_PASSWORD` on this command if you also want to manage the readonly role.
+
+Set `AUTO_MIGRATE=false` in the API environment and grant the runtime user `SELECT` on `_sqlx_migrations` alongside its application permissions. This mode requires an exact match between successful migration records and the embedded versions and checksums. Even an empty starter needs the history table created by the manual command. Missing history, a mismatch or a database failure stops startup before the server listens.
+
+When taking over a database that previously granted access to all future tables, review default privileges as the role that creates the tables. Before upgrading, revoke broad defaults with `ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT ON TABLES FROM readonly` if applicable. The manual grant step refreshes access for registered tables. Automatic startup leaves roles alone.
+
+## Health Checks
+
+Probe the server from the host or proxy. The runtime image has no shell or HTTP client.
 
 | Probe | Path |
 | --- | --- |
 | Liveness | `GET /health` |
-| Readiness | `GET /health/ready` (`503` while Postgres is unreachable) |
+| Readiness | `GET /health/ready` returns `503` if PostgreSQL becomes unreachable after startup |
 
-The server stops accepting connections on `SIGTERM`, finishes in-flight requests, then closes the pool.
+On `SIGTERM` the server stops accepting connections, finishes in-flight requests and closes the pool.
 
 ## Web App
 
@@ -40,4 +57,4 @@ pnpm install --frozen-lockfile
 PUBLIC_API_URL=https://api.example.com pnpm --filter @rustinit/web build
 ```
 
-Serve `apps/web/dist` from any static host or CDN with a fallback to `index.html` for client-side routes, and list the web hostname in the API's `CORS_ALLOWED_ORIGINS`.
+Serve `apps/web/dist` from a static host with a fallback to `index.html` for client-side routes. Add the web hostname to the API's `CORS_ALLOWED_ORIGINS`.

@@ -23,12 +23,12 @@ The template keeps the layout and tooling of our TypeScript starter (Hono API, R
 | Tests | Vitest | `cargo test` (colocated `#[cfg(test)]` modules), Bruno for HTTP |
 | Lint / format | Biome, markdownlint | rustfmt + Clippy (`-D warnings`) for Rust; Biome and markdownlint for the rest |
 | Boundaries | dependency-cruiser | `boundaries.config.mjs` checked against `cargo metadata` |
-| Serverless | `hono/aws-lambda` | `lambda_http`, behind the `lambda` Cargo feature |
 
 Further choices:
 
 - **Runtime-checked queries** (`sqlx::query_as`) rather than compile-time macros, so builds and CI never need a live database or an offline query cache.
-- **Lazy connection pool**: the API starts while Postgres is down and reports it through `/health/ready`.
+- The server [prepares the PostgreSQL schema](./002-database-migrations-and-seed.md) before binding the HTTP port. If PostgreSQL later goes down, `/health/ready` reports the outage.
+- The [container](../deployment-container.md) runs a static server as a non-root user in `scratch`. A reverse proxy terminates TLS and forwards HTTP on a private network.
 - **Request context** (request id) uses a Tokio task-local, the counterpart of `AsyncLocalStorage`, so error bodies and log lines carry the id without threading it through handlers.
 - **Workspace lints** forbid `unsafe` and deny `println!`, `eprintln!`, and `dbg!` so all output goes through the logger.
 
@@ -37,7 +37,7 @@ Further choices:
 ### Positive
 
 - Same layering, commands, and AI rules as the TypeScript starter; projects can move between the two.
-- One static binary per entrypoint, small container images, and predictable latency.
+- One server binary handles both HTTP and manual migrations.
 
 ### Negative
 

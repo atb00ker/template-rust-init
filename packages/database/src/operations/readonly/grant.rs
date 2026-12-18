@@ -74,12 +74,12 @@ pub fn statements(
         format!("ALTER USER {role} WITH PASSWORD '{escaped_password}';"),
         format!("GRANT CONNECT ON DATABASE {quoted_database} TO {role};"),
         format!("GRANT USAGE ON SCHEMA public TO {role};"),
+        format!("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT ON TABLES FROM {role};"),
         format!("REVOKE SELECT ON ALL TABLES IN SCHEMA public FROM {role};"),
     ];
     statements.extend(table_grants);
     statements.extend([
         format!("GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO {role};"),
-        format!("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO {role};"),
         format!("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON SEQUENCES TO {role};"),
         format!("ALTER ROLE {role} SET default_transaction_read_only = on;"),
         format!("ALTER ROLE {role} SET statement_timeout = '{READONLY_STATEMENT_TIMEOUT}';"),
@@ -111,11 +111,13 @@ pub async fn grant(pool: &DbPool, database: &str, password: &str) -> Result<(), 
         table_grants.push(select_grant(table.name, &columns, &omitted)?);
     }
 
+    let mut transaction = pool.begin().await?;
     for statement in statements(database, password, table_grants)? {
         sqlx::raw_sql(AssertSqlSafe(statement))
-            .execute(pool)
+            .execute(&mut *transaction)
             .await?;
     }
+    transaction.commit().await?;
     Ok(())
 }
 
@@ -175,6 +177,10 @@ mod tests {
         let sql = sql("secret-pass");
         assert!(sql.contains("GRANT CONNECT ON DATABASE \"rustinit\" TO readonly"));
         assert!(sql.contains("REVOKE SELECT ON ALL TABLES IN SCHEMA public FROM readonly"));
+        assert!(sql.contains(
+            "ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT ON TABLES FROM readonly"
+        ));
+        assert!(!sql.contains("GRANT SELECT ON TABLES"));
         assert!(sql.contains("default_transaction_read_only = on"));
         assert!(sql.contains("statement_timeout = '30s'"));
         assert!(

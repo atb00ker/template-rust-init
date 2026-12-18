@@ -16,7 +16,7 @@ No database exists that must be upgraded (see the `no-backward-compat` rule).
 2. Scaffold a first migration with `make migrations name=<snake_case_name>`; keep `.down.sql` an exact revert of `.up.sql`.
 3. Follow the `postgres-column-alignment` rule.
 4. Implement repository changes in `packages/database/src/repositories/` and register new tables in `packages/database/src/operations/describe/mod.rs` so readonly grants stay in sync.
-5. **Stop**: tell the developer to review the migration. The developer recreates their database and runs `make migrate` (and `make test-db` when tests need the new schema).
+5. Review the SQL and exercise the migration on a disposable PostgreSQL instance. Tell the developer when a changed checksum requires a fresh baseline. Preserve configured databases and leave any reset to the developer.
 
 ## From 1.0
 
@@ -24,4 +24,4 @@ Committed migrations are immutable: sqlx checksums every applied migration, so a
 
 ## Not Allowed
 
-- Applying or reverting migrations: `make migrate`, `cargo run -p rustinit-database --bin migrate`, `sqlx migrate run` or `revert`. The developer applies migrations.
+- Running against a configured database without the developer’s authorization, including `make migrate`, `cargo run -p rustinit-database --bin migrate`, `sqlx migrate run` or `revert`. The deployed server uses the documented `AUTO_MIGRATE` setting. Tests may prepare isolated fixtures.

@@ -2,6 +2,12 @@
 
 Monorepo starter: Rust (axum) API + Rsbuild/React web on clean/DDD layering. Health-check endpoints only; the structure is the product.
 
+## Shared Working Agreement
+
+Read the [rulebook](https://github.com/atb00ker/rulebook/blob/main/CLAUDE.md) for delivery preferences and load only the linked skills relevant to the task. Use this checkout for commands, product requirements and path-specific rules. If offline, use the reviewed local instructions and the latest available brief.
+
+Plan substantial work first. Keep one named worker per major workstream, at most two concurrently. Test locally, integrate related changes into one reviewable PR and verify the merged tree before cleanup. Never delete main or the default branch. The Husky pre-push hook guards remote deletions. Use `scripts/delete-merged-branch` for local branches merged by ancestry. Confirm the remote default with `git remote set-head origin --auto` after a default branch change.
+
 ## Commands
 
 Run these yourself from the repo root to verify work:
@@ -19,7 +25,7 @@ Run these yourself from the repo root to verify work:
 | `make native-check` | rustfmt, Clippy, tests of the Tauri apps and `packages/native` (needs WebKitGTK; `apps/dap/README.md`) |
 | `make desktop` / `make apk` | Build the Linux `.deb` and AppImage / the Android debug APK |
 
-Run `make check` before considering work done. If a check needs infrastructure that is not running (Postgres for `test-db` / `test-bruno`), say so instead of skipping it silently.
+Use focused checks during development. Run `make check` once on the integrated change before pushing. Use disposable infrastructure for database tests. If a check needs infrastructure that is not running (Postgres for `test-db` / `test-bruno`), say so instead of skipping it silently.
 
 **User-only** (these start Docker, change the database, or delete data): give the user the command instead of running it.
 
@@ -37,7 +43,7 @@ After bumping `@biomejs/biome` in the catalog, run `pnpm biome migrate --write` 
 
 | Path | Role |
 | --- | --- |
-| `apps/api` | axum HTTP adapter: composition root (`helpers/bootstrap.rs`), OpenAPI routes, `server` and `lambda` binaries |
+| `apps/api` | axum HTTP adapter: composition root (`helpers/bootstrap.rs`), OpenAPI routes, HTTP `server` and its `migrate` command |
 | `apps/web` | Rsbuild + React Router SPA; the UI every Tauri app loads |
 | `apps/dap` | Tauri 2 shell for Linux, Windows, macOS: config, capabilities, icons, and `src/` at the folder root (no `src-tauri`) |
 | `apps/apk` | Tauri 2 shell for Android; `tauri android init` writes `gen/android` on the first `make apk` |
@@ -60,7 +66,7 @@ After bumping `@biomejs/biome` in the catalog, run `pnpm biome migrate --write` 
 - `apps/` holds only runnable apps, one folder per platform; shared code lives in `packages/`, and packages never depend on apps (`make boundaries`). Tauri shells keep their files at the folder root: no `src-tauri`.
 - Log with `tracing` macros and dotted keys; no `println!` / `eprintln!` / `dbg!` (Clippy denies them) and no `console.*` outside `apps/web/src/logging.ts` (Biome denies it).
 - TypeScript uses alias imports only (no `./` or `../`); Rust uses `crate::` paths (no `super::` outside test modules).
-- No backward compatibility before `1.0.0` (`no-backward-compat`): migrations may be edited or reset until then, and only the developer applies migrations (`migrations`).
+- No backward compatibility before `1.0.0` (`no-backward-compat`): migrations may be edited or reset until then, and the developer controls configured database changes (`migrations`). The deployed server checks and applies pending versions by default. See [homelab deployment](./docs/deployment-container.md).
 - Dev uses `apps/api/.env.local` (API port **3000**); the web dev server runs on **4000**.
 
 ## Where to Look
@@ -83,7 +89,7 @@ After bumping `@biomejs/biome` in the catalog, run `pnpm biome migrate --write` 
 | Hooks | `.claude/hooks/deny-migration-edits.py`: paused until `1.0.0` (not wired in `.claude/settings.json`); the `version-bump` skill turns it back on |
 | Permissions | `.claude/settings.json`: checks pre-allowed; infrastructure and database commands ask first |
 
-Use skills when adding domains, API routes, Bruno tests, or reviewing layer boundaries. Use `/agent-workflows` whenever you plan or run multiple agents, reviews, or CI jobs: it holds the owner's standing limits (2 agents at a time, risk-based reviews, model tiers, smallest CI runners). Use `/feature-conductor` whenever you plan or build a feature that spans several files or steps: the main session conducts, keeps the plan, interfaces, and high-risk code, and routes every other task to the cheapest model tier that holds the quality bar (Rust compile and lint fix loops go to Haiku). Dotted keys are for logs and infrastructure errors only; client-facing `DomainError` messages stay human-readable.
+Use the matching local skills when adding domains, API routes, Bruno tests or reviewing layer boundaries. Apply `agent-workflows` and `feature-conductor` to substantial work. Select a capable model by risk, delegate whole outcomes and preserve the shared build cache. Dotted keys belong in logs and infrastructure errors. Keep client messages human-readable.
 
 ## Project Rules
 
@@ -93,7 +99,7 @@ Use skills when adding domains, API routes, Bruno tests, or reviewing layer boun
 | `rust-imports` | `crate::` paths; no `super::` outside test modules |
 | `no-backward-compat` | Always loaded: no backward compatibility, shims, or fallbacks before `1.0.0` |
 | `code-quality` | Always loaded: the quality bar and core naming; detail in `.claude/skills/code-quality/` |
-| `migrations` | Edit or reset migrations until `1.0.0`, immutable after; developer applies migrations |
+| `migrations` | Edit or reset migrations until `1.0.0`, immutable after. Use disposable migration tests |
 | `postgres-column-alignment` | Column order in `CREATE TABLE` for row alignment |
 | `structured-logging` | Dotted keys for tracing logs and infrastructure errors |
 | `markdown-title-case` | Title case for Markdown headings |
@@ -102,4 +108,5 @@ Use skills when adding domains, API routes, Bruno tests, or reviewing layer boun
 | `shared-css-styles` | Shared Tailwind classes in `main.css`, not TS exports |
 | `parallel-db-reads` | Parallel SELECTs outside transactions, bounded by the pool |
 | `model-routing` | Free fixes first, the Rust compile and lint loop on a small model, Cargo habits that avoid rebuilds |
+| `homelab` | PostgreSQL, Docker, HTTP behind a reverse proxy and startup migrations |
 | `rsauth` | Sign-in, sessions, and roles come from rsauth; no auth code from scratch |
