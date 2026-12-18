@@ -53,7 +53,7 @@ const TEMPLATE_ONLY_PATHS = [
   "scripts/create-project.mjs",
 ];
 
-const TEMPLATE_DOCS_URL = "https://github.com/host39/template-rust-init/blob/main/docs/template/";
+const TEMPLATE_DOCS_URL = "https://github.com/atb00ker/template-rust-init/blob/main/docs/template/";
 
 // Files copied as they are: the license notice names the template's copyright holder.
 const VERBATIM_FILES = new Set(["LICENSE"]);
@@ -150,7 +150,7 @@ async function rewriteTokens(root, rewrite) {
 
 /** Drops the template's logo header, bootstrap section, and brand link from the README. */
 function trimReadme(text, title) {
-  const header = `# ${title}\n\nStarted from [Rust Initialization](https://github.com/host39/template-rust-init): a Rust (axum) API and a React web app on a clean, domain-driven structure. Describe what this project does here.\n`;
+  const header = `# ${title}\n\nStarted from [Rust Initialization](https://github.com/atb00ker/template-rust-init): a Rust (axum) API and a React web app on a clean, domain-driven structure. Describe what this project does here.\n`;
   const body = text.slice(text.indexOf("\n---\n"));
   return `${header}${body}`
     .replace(/\n## Bootstrapping a New Project\n[\s\S]*?\n---\n/, "\n")

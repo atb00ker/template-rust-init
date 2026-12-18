@@ -9,7 +9,7 @@ The [DotMCP](https://github.com/atb00ker/dotmcp) owns cross-project preferences,
 | Repo | Kind | Takes |
 | --- | --- | --- |
 | [host39/copilot](https://github.com/host39/copilot) | App (API, web, Tauri) | Everything shared |
-| [host39/rsauth](https://github.com/host39/rsauth) | Rust library (`crates/`, no web app) | Rust, database, Markdown, and agent conventions; no web, contracts-app, or app-layout ones |
+| [atb00ker/rsauth](https://github.com/atb00ker/rsauth) | Rust library (`crates/`, no web app) | Rust, database, Markdown, and agent conventions; no web, contracts-app, or app-layout ones |
 | [host39/taskies](https://github.com/host39/taskies) | App (API, web, MCP, Tauri) | Everything shared |
 
 Add a row when a new repo starts from the template (`scripts/create-project.mjs`) or adopts its conventions.
