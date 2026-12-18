@@ -68,13 +68,9 @@ pub fn statements(
         format!(
             "DO $$\nBEGIN\n  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = '{role}') THEN\n    CREATE USER {role}\n      NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;\n  END IF;\nEND\n$$;"
         ),
-        format!(
-            "DO $$\nBEGIN\n  IF EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'rds_iam') THEN\n    REVOKE rds_iam FROM {role};\n  END IF;\nEND\n$$;"
-        ),
         format!("ALTER USER {role} WITH PASSWORD '{escaped_password}';"),
         format!("GRANT CONNECT ON DATABASE {quoted_database} TO {role};"),
         format!("GRANT USAGE ON SCHEMA public TO {role};"),
-        format!("ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT ON TABLES FROM {role};"),
         format!("REVOKE SELECT ON ALL TABLES IN SCHEMA public FROM {role};"),
     ];
     statements.extend(table_grants);
@@ -163,8 +159,6 @@ mod tests {
         let sql = sql("secret-pass");
         assert!(sql.contains("CREATE USER readonly"));
         assert!(sql.contains("ALTER USER readonly WITH PASSWORD 'secret-pass'"));
-        assert!(sql.contains("REVOKE rds_iam FROM readonly"));
-        assert!(!sql.contains("GRANT rds_iam"));
     }
 
     #[test]
@@ -177,9 +171,6 @@ mod tests {
         let sql = sql("secret-pass");
         assert!(sql.contains("GRANT CONNECT ON DATABASE \"rustinit\" TO readonly"));
         assert!(sql.contains("REVOKE SELECT ON ALL TABLES IN SCHEMA public FROM readonly"));
-        assert!(sql.contains(
-            "ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT ON TABLES FROM readonly"
-        ));
         assert!(!sql.contains("GRANT SELECT ON TABLES"));
         assert!(sql.contains("default_transaction_read_only = on"));
         assert!(sql.contains("statement_timeout = '30s'"));
