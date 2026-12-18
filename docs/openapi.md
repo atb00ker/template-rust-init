@@ -7,7 +7,7 @@ The API uses [`utoipa`](https://docs.rs/utoipa) and [`utoipa-axum`](https://docs
 With the API running locally:
 
 - **OpenAPI JSON**: <http://localhost:3000/doc>
-- **Swagger UI**: <http://localhost:3000/ui> (assets load from the jsDelivr CDN)
+- **Swagger UI**: <http://localhost:3000/ui> (assets load from the jsDelivr CDN, pinned by Subresource Integrity and allowed by the page's own content security policy; a new Swagger UI version needs new `integrity` hashes, and a changed inline script a new hash in `SWAGGER_UI_POLICY`)
 
 Both endpoints are public (no token required).
 
