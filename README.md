@@ -77,11 +77,9 @@ make dev-web        # web only on :4000
 | `make check` | format + lint + type-check + test + boundaries |
 | `make ci` | Same checks without writes, plus contract drift |
 | `make build` | Release binaries + production web bundle |
-| `make desktop` | Linux desktop app (`.deb`, AppImage) into `packages/native/target/release/bundle/` (needs WebKitGTK) |
-| `make apk` | Android debug APK (needs the Android SDK, the NDK in `NDK_HOME`, and Java 21) |
-| `make native-check` | rustfmt, Clippy, and tests of the Tauri apps and `packages/native` |
-| `make dev-desktop` | Web dev server (:4000) plus the desktop app around it |
 | `make clean` | Wipe build output, dependencies, and the database volume |
+
+Use `make help` to list targets available in this checkout, including optional native builds when present. The individual app READMEs cover their build prerequisites.
 
 After `make update` or `make update-latest`, run `make check` to catch breaking changes.
 
@@ -89,15 +87,15 @@ After `make update` or `make update-latest`, run `make check` to catch breaking 
 
 ## Bootstrapping a New Project
 
-Use the bootstrap script to copy the template into a new repository with your own names:
+Generate into a fresh directory. The following example creates the API and web workspace. For an existing repository, compare the generated files and import only the changes needed for the current task.
 
 ```bash
 node scripts/create-project.mjs ../my-app \
   --name my-app \
-  --title "My App"
+  --title "My App" --no-native
 ```
 
-This copies everything (excluding `target`, `node_modules`, `.git`, and build output) and rewrites:
+The generator excludes local credentials, Git metadata, symlinks, installed dependencies and build output. It rewrites the following names.
 
 - `@rustinit/` npm scope -> `@my-app/` (or `--scope`)
 - `rustinit-` crate names -> `my-app-` and `rustinit_` crate paths -> `my_app_`
@@ -110,6 +108,24 @@ It leaves out what belongs to the template itself: `docs/brand` (the RustInit br
 Pass `--no-native` for an API and web only project: it leaves out `apps/dap`, `apps/apk`, `apps/ios`, `packages/native`, `native.mk`, and the `native.yml` workflow (run `make install` afterwards to refresh `pnpm-lock.yaml`).
 Pass `--skip-git-init` to keep your own git setup.
 
+### Optional Native Shells
+
+Omitting `--no-native` includes the following Tauri workspace. Use [DotMCP platform guidance](https://github.com/atb00ker/dotmcp/blob/main/development/rules/PLATFORMS.md) to decide which clients belong in the project.
+
+| Path | Package | Responsibility |
+| --- | --- | --- |
+| `apps/dap` | `rustinit-dap` + `@rustinit/dap` | Tauri 2 shell for Linux, Windows, macOS ([README](./apps/dap/README.md)) |
+| `apps/apk` | `rustinit-apk` + `@rustinit/apk` | Tauri 2 shell for Android ([README](./apps/apk/README.md)) |
+| `apps/ios` | `rustinit-ios` + `@rustinit/ios` | Tauri 2 shell for iOS, builds only on macOS ([README](./apps/ios/README.md)) |
+| `packages/native` | `rustinit-native` | Shared Rust for the Tauri shells; root of their own Cargo workspace ([README](./packages/native/README.md)) |
+
+| Command | Purpose |
+| --- | --- |
+| `make desktop` | Linux desktop app (`.deb`, AppImage) into `packages/native/target/release/bundle/` (needs WebKitGTK) |
+| `make apk` | Android debug APK (needs the Android SDK, the NDK in `NDK_HOME`, and Java 21) |
+| `make native-check` | rustfmt, Clippy, and tests of the Tauri apps and `packages/native` |
+| `make dev-desktop` | Web dev server (:4000) plus the desktop app around it |
+
 ---
 
 ## Package Map
@@ -117,11 +133,7 @@ Pass `--skip-git-init` to keep your own git setup.
 | Path | Package | Responsibility |
 | --- | --- | --- |
 | `apps/api` | `rustinit-api` | axum HTTP server, composition root, OpenAPI routes and manual migration command |
-| `apps/web` | `@rustinit/web` | Rsbuild + React Router SPA (minimal placeholder); the UI every Tauri app loads |
-| `apps/dap` | `rustinit-dap` + `@rustinit/dap` | Tauri 2 shell for Linux, Windows, macOS ([README](./apps/dap/README.md)) |
-| `apps/apk` | `rustinit-apk` + `@rustinit/apk` | Tauri 2 shell for Android ([README](./apps/apk/README.md)) |
-| `apps/ios` | `rustinit-ios` + `@rustinit/ios` | Tauri 2 shell for iOS, builds only on macOS ([README](./apps/ios/README.md)) |
-| `packages/native` | `rustinit-native` | Shared Rust for the Tauri shells; root of their own Cargo workspace ([README](./packages/native/README.md)) |
+| `apps/web` | `@rustinit/web` | Rsbuild and React Router SPA |
 | `packages/core` | `rustinit-core` | Domain entities, services, ports, shared errors and types |
 | `packages/database` | `rustinit-database` | Postgres pool, env, migrations, seed, sqlx repositories |
 | `packages/middleware` | `rustinit-middleware` | CORS, auth guard (real authentication: rsauth, [ADR-005](./docs/adr/005-authentication-with-rsauth.md)), error handler, request id, request logger |
@@ -149,10 +161,7 @@ See [docs/env.md](./docs/env.md) for the full reference. `make setup` copies `ap
 - **Shared conventions** (what flows from this template to other repos, and how): [docs/template/README.md](./docs/template/README.md)
 - **Product**: [idea](./docs/product/idea.md), [requirements](./docs/product/requirements.md)
 - **Brand and logo**: [docs/brand/README.md](./docs/brand/README.md)
-- **Claude Code**: [CLAUDE.md](./CLAUDE.md)
-  - **Rules** (auto-applied by path): `.claude/rules/*.md`
-  - **Skills** (on demand): `/add-domain`, `/architecture`, `/api-response-patterns`, `/bruno-tests`, `/dotted-error-messages`, `/undraw-illustrations`, `/brand-kit`, `/code-quality`, `/security-check`, `/agent-workflows`, `/feature-conductor`, `/version-bump` in `.claude/skills/`
-  - **Hooks**: `.claude/hooks/`, wired in `.claude/settings.json`
+- [Agent instructions](./CLAUDE.md) for local commands, hooks, path rules and the shared DotMCP working agreement
 
 ---
 

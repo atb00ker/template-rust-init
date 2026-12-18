@@ -7,13 +7,13 @@ The Rust Init Template is a working starting point for host39 repositories. Its 
 ## Maintainer Workflows
 
 - Start a new applicable project from the current starter and get a usable baseline for the shared structure, rules and skills. Make it clear which parts are organization-wide and which parts new projects are expected to fill in themselves.
-- When someone improves a shared pattern in one project, they can identify what belongs upstream, update the template, and bring that change to other relevant repositories. Changes that only make sense in one domain stay local. This applies to architectural conventions as well as genuinely shared agent skills and rules.
+- When someone improves a shared pattern in one project, they can identify what belongs upstream, update the template, and bring that change to other relevant repositories. Changes that only make sense in one domain stay local. The [shared conventions guide](../template/README.md) identifies where each kind of guidance belongs.
 - Existing repositories should not lose project-specific work as a side effect of taking a template update. Maintainers should be able to tell what a shared change adds and which repos actually need it.
 
 ### Additional Project Details
 
 - Continue the largely built Rust starter template as the starting point for applicable repos. Keep its boilerplate and architectural guidance current.
-- If a downstream repo makes an architecture change that should apply across the organization, update the template and propagate it to the relevant downstream repos. Follow the same pattern for shared agent skills and rules. Leave project-specific skills or rules in their own repo.
+- If a downstream repo makes an architecture change that should apply across the organization, update the template and propagate it to the relevant downstream repos. Maintain cross-project agent policy in DotMCP. Keep RustInit implementation guidance here and product-specific guidance with the product.
 
 ## Scope and Examples
 

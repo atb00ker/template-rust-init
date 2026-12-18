@@ -1,15 +1,14 @@
 ---
 paths:
-  - "apps/api/**"
-  - "packages/database/**"
-  - "**/Dockerfile"
+  - "apps/api/Dockerfile"
+  - "apps/api/src/bin/server.rs"
+  - "packages/database/src/operations/**"
   - "**/*compose*.yml"
+  - "docs/deployment-container.md"
 ---
 
-# Homelab Defaults
+# Container Runtime
 
-The hosted server targets PostgreSQL in Docker. Ship one static Rust executable in a non-root scratch image. Serve HTTP on the internal network behind the operator's TLS proxy. Continue verifying outbound TLS. Keep provider credentials, database secrets and private certificates out of images and Git.
+Apply [DotMCP deployment guidance](https://github.com/atb00ker/dotmcp/blob/main/development/skills/homelab-deploy/SKILL.md) to the [API image](../../apps/api/Dockerfile) and [server entry point](../../apps/api/src/bin/server.rs).
 
-Use the shared migration path before listening. Default `AUTO_MIGRATE` to true, apply pending migrations under lock and reject divergent histories. Disabled mode verifies history without writes. Keep the explicit `server migrate` command, readonly grants and any optional first-run setup separate from automatic startup. For account-enabled apps prepare RSAuth before the application schema.
-
-Use a persistent local volume for uploaded files when needed. Keep extra storage providers, serverless entry points and alternate server databases out of the default scaffold. Verify first startup, repeated startup and manual mode on disposable infrastructure. See [container deployment](../../docs/deployment-container.md).
+Keep the [operator commands](../../docs/deployment-container.md) and [environment reference](../../docs/env.md) aligned with the binary. Verify `AUTO_MIGRATE` and `server migrate` against the shared [SQLx path](migrations.md). The web bundle is served separately.
