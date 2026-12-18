@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use axum::http::header::CONTENT_SECURITY_POLICY;
 use axum::response::Html;
 use axum::routing::get;
 use axum::{Json, Router};
@@ -23,24 +24,32 @@ use crate::config::AppState;
 )]
 pub struct ApiDoc;
 
-/// Swagger UI loads its assets from a CDN; only the spec is served by the API.
+/// Swagger UI loads its assets from a CDN, pinned by Subresource Integrity; only the spec is served
+/// by the API. `validatorUrl: null` keeps the page from sending the spec address to
+/// validator.swagger.io.
 const SWAGGER_UI: &str = r##"<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>RustInit API</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui.css" integrity="sha384-wxLW6kwyHktdDGr6Pv1zgm/VGJh99lfUbzSn6HNHBENZlCN7W602k9VkGdxuFvPn" crossorigin="anonymous" />
   </head>
   <body>
     <div id="swagger-ui"></div>
-    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js" crossorigin></script>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js" integrity="sha384-wmyclcVGX/WhUkdkATwhaK1X1JtiNrr2EoYJ+diV3vj4v6OC5yCeSu+yW13SYJep" crossorigin="anonymous"></script>
     <script>
-      window.ui = SwaggerUIBundle({ url: "/doc", dom_id: "#swagger-ui" });
+      window.ui = SwaggerUIBundle({ url: "/doc", dom_id: "#swagger-ui", validatorUrl: null });
     </script>
   </body>
 </html>
 "##;
+
+/// Allows the two CDN assets and the inline script above by its hash; change both together.
+const SWAGGER_UI_POLICY: &str = "default-src 'none'; \
+    script-src https://cdn.jsdelivr.net 'sha256-L8BUcjU8N8xcsB8eQeDfVNNh8jgCI9maS4NezNq7wJQ='; \
+    style-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; \
+    base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 pub fn router(openapi: OpenApiDocument) -> Router<AppState> {
     let openapi = Arc::new(openapi);
@@ -52,14 +61,27 @@ pub fn router(openapi: OpenApiDocument) -> Router<AppState> {
                 async move { Json(openapi) }
             }),
         )
-        .route("/ui", get(|| async { Html(SWAGGER_UI) }))
+        .route(
+            "/ui",
+            get(|| async {
+                (
+                    [(CONTENT_SECURITY_POLICY, SWAGGER_UI_POLICY)],
+                    Html(SWAGGER_UI),
+                )
+            }),
+        )
 }
 
 #[cfg(test)]
 mod tests {
     use axum::http::StatusCode;
+    use axum::http::header::CONTENT_SECURITY_POLICY;
+    use base64::Engine;
+    use base64::engine::general_purpose::STANDARD;
+    use sha2::{Digest, Sha256};
 
     use crate::helpers::testing::{app, get};
+    use crate::routes::docs::{SWAGGER_UI, SWAGGER_UI_POLICY};
 
     #[tokio::test]
     async fn serves_the_openapi_document() {
@@ -75,7 +97,27 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn serves_swagger_ui() {
-        assert_eq!(get(app(), "/ui").await.status, StatusCode::OK);
+    async fn serves_swagger_ui_with_its_own_policy() {
+        let response = get(app(), "/ui").await;
+        assert_eq!(response.status, StatusCode::OK);
+        assert_eq!(response.headers[CONTENT_SECURITY_POLICY], SWAGGER_UI_POLICY);
+    }
+
+    #[test]
+    fn the_policy_allows_the_inline_script() {
+        let (_, rest) = SWAGGER_UI.split_once("<script>").expect("inline script");
+        let (script, _) = rest.split_once("</script>").expect("closed script");
+        let hash = STANDARD.encode(Sha256::digest(script));
+        assert!(SWAGGER_UI_POLICY.contains(&format!("'sha256-{hash}'")));
+    }
+
+    #[tokio::test]
+    async fn json_routes_get_the_default_policy() {
+        let response = get(app(), "/doc").await;
+        assert_eq!(
+            response.headers[CONTENT_SECURITY_POLICY],
+            "default-src 'none'; frame-ancestors 'none'"
+        );
+        assert_eq!(response.headers["x-content-type-options"], "nosniff");
     }
 }
