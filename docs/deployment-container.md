@@ -37,8 +37,6 @@ This invokes `/server migrate` and exits. Supply the same database and environme
 
 Set `AUTO_MIGRATE=false` in the API environment and grant the runtime user `SELECT` on `_sqlx_migrations` alongside its application permissions. This mode requires an exact match between successful migration records and the embedded versions and checksums. Even an empty starter needs the history table created by the manual command. Missing history, a mismatch or a database failure stops startup before the server listens.
 
-When taking over a database that previously granted access to all future tables, review default privileges as the role that creates the tables. Before upgrading, revoke broad defaults with `ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT ON TABLES FROM readonly` if applicable. The manual grant step refreshes access for registered tables. Automatic startup leaves roles alone.
-
 ## Health Checks
 
 Probe the server from the host or proxy. The runtime image has no shell or HTTP client.
