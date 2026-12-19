@@ -2,6 +2,7 @@
 
 use rustinit_core::{Environment, LogLevel};
 use rustinit_database::{DbConfig, Env, EnvError, EnvParser};
+use rustinit_middleware::origin;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AppConfig {
@@ -11,7 +12,7 @@ pub struct AppConfig {
     pub log_level: LogLevel,
     pub auth_disabled: bool,
     pub auto_migrate: bool,
-    /// Hostnames (or `.suffix` patterns) browsers may call the API from, besides localhost.
+    /// Exact origins browsers may call the API from, besides localhost in `local`.
     pub cors_allowed_origins: Vec<String>,
     pub db: DbConfig,
 }
@@ -27,13 +28,21 @@ impl AppConfig {
         let log_level = parser.parse_or("LOG_LEVEL", LogLevel::Info);
         let auth_disabled = parser.parse_or("AUTH_DISABLED", environment.is_local());
         let auto_migrate = parser.parse_or("AUTO_MIGRATE", true);
-        let cors_allowed_origins = parser
+        let cors_entries = parser
             .optional("CORS_ALLOWED_ORIGINS")
             .map(|value| comma_list(&value))
             .unwrap_or_default();
+        let cors_allowed_origins: Vec<String> = cors_entries
+            .iter()
+            .filter_map(|entry| origin(entry))
+            .collect();
 
         if port == 0 {
             parser.reject("PORT");
+        }
+        // One bad entry refuses the whole list, so a typo never narrows or widens it unnoticed.
+        if cors_allowed_origins.len() != cors_entries.len() {
+            parser.reject("CORS_ALLOWED_ORIGINS");
         }
         // Production must verify tokens; a forgotten flag must not leave the API open.
         if auth_disabled && environment == Environment::Production {
@@ -141,12 +150,28 @@ mod tests {
     fn splits_cors_origins() {
         let config = AppConfig::parse(&env(&[
             ("ENVIRONMENT", "local"),
-            ("CORS_ALLOWED_ORIGINS", "app.example.com, .example.org,"),
+            (
+                "CORS_ALLOWED_ORIGINS",
+                "https://app.example.com, tauri://localhost,",
+            ),
         ]))
         .expect("valid");
         assert_eq!(
             config.cors_allowed_origins,
-            vec!["app.example.com", ".example.org"]
+            vec!["https://app.example.com", "tauri://localhost"]
         );
+    }
+
+    #[test]
+    fn refuses_cors_entries_that_are_not_origins() {
+        let error = AppConfig::parse(&env(&[
+            ("ENVIRONMENT", "local"),
+            (
+                "CORS_ALLOWED_ORIGINS",
+                "https://app.example.com,.example.org",
+            ),
+        ]))
+        .expect_err("refused");
+        assert_eq!(error.fields, vec!["CORS_ALLOWED_ORIGINS"]);
     }
 }

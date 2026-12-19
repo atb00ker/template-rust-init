@@ -46,11 +46,21 @@ pub fn create_app(dependencies: AppDependencies) -> Router {
 
     let (router, openapi) = routes::router().split_for_parts();
 
-    // `layer` wraps everything added before it, so the last layer is the outermost.
-    router
-        .merge(routes::docs::router(openapi))
+    // `layer` wraps everything added before it, so the last layer is the outermost. The docs
+    // routes join after the guard: they exist only in `local` and need no token there.
+    let guarded = router
         .fallback(not_found)
-        .layer(from_fn_with_state(verifier, auth))
+        .layer(from_fn_with_state(verifier, auth));
+    #[cfg(feature = "docs")]
+    let guarded = if state.config.environment.is_local() {
+        guarded.merge(routes::docs::router(openapi))
+    } else {
+        guarded
+    };
+    #[cfg(not(feature = "docs"))]
+    drop(openapi);
+
+    guarded
         .layer(from_fn(request_logger))
         .layer(from_fn(request_id))
         .layer(from_fn(security_headers))

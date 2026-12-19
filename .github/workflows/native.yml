@@ -180,4 +180,4 @@ jobs:
       - name: Compile the app library for iOS
         run: |
           mkdir -p apps/web/dist
-          cargo build --manifest-path apps/ios/Cargo.toml --lib --target aarch64-apple-ios
+          cargo build --locked --manifest-path apps/ios/Cargo.toml --lib --target aarch64-apple-ios

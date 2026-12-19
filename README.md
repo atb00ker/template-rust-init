@@ -40,7 +40,7 @@ make dev            # Postgres, API on :3000 + web on :4000
 
 The API applies pending PostgreSQL migrations before listening. For manual deployment, see [migration settings](./docs/deployment-container.md#migrations).
 
-Open <http://localhost:4000>. The home page calls the API's `/health` endpoint and shows its status. The OpenAPI document is at <http://localhost:3000/doc> and Swagger UI at <http://localhost:3000/ui>.
+Open <http://localhost:4000>. The home page calls the API's `/health` endpoint and shows its status. In `local`, the OpenAPI document is at <http://localhost:3000/doc> and Swagger UI at <http://localhost:3000/ui>.
 
 For a single app:
 
@@ -76,6 +76,7 @@ make dev-web        # web only on :4000
 | `make boundaries` | Enforce crate dependency rules |
 | `make check` | format + lint + type-check + test + boundaries |
 | `make ci` | Same checks without writes, plus contract drift |
+| `make audit` | Dependency advisories, licenses, and sources by `deny.toml`, plus `pnpm audit --prod` (needs [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) and the network; the Security workflow runs the same) |
 | `make build` | Release binaries + production web bundle |
 | `make clean` | Wipe build output, dependencies, and the database volume |
 

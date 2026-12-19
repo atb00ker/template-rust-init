@@ -4,12 +4,14 @@ The API uses [`utoipa`](https://docs.rs/utoipa) and [`utoipa-axum`](https://docs
 
 ## Viewing the Spec
 
-With the API running locally:
+With the API running locally (`ENVIRONMENT=local`):
 
 - **OpenAPI JSON**: <http://localhost:3000/doc>
-- **Swagger UI**: <http://localhost:3000/ui> (assets load from the jsDelivr CDN, pinned by Subresource Integrity and allowed by the page's own content security policy; a new Swagger UI version needs new `integrity` hashes, and a changed inline script a new hash in `SWAGGER_UI_POLICY`)
+- **Swagger UI**: <http://localhost:3000/ui>
 
-Both endpoints are public (no token required).
+Both routes exist only in `local`, where they need no token. In every other environment they answer `404`, so a deployed API does not publish its route list. They belong to the API crate's `docs` feature, on by default; the [container image](./deployment-container.md) is built without it and carries neither the routes nor the Swagger UI assets.
+
+Swagger UI is compiled into the server by [`utoipa-swagger-ui`](https://docs.rs/utoipa-swagger-ui) with its `vendored` feature: the build downloads nothing, and the page loads every asset from the API under its own content security policy (`SWAGGER_UI_POLICY`), with no request to another host.
 
 ## Adding a Documented Route
 
@@ -49,7 +51,7 @@ Both endpoints are public (no token required).
    }
    ```
 
-3. Merge the router in `apps/api/src/routes/mod.rs` (`.merge(widgets::router())`) and add a tag to `ApiDoc` in `apps/api/src/routes/docs.rs`.
+3. Merge the router in `apps/api/src/routes/mod.rs` (`.merge(widgets::router())`) and add a tag to `ApiDoc` in the same file.
 4. Restart the API and refresh `/ui` to see the new operation.
 
 Routes registered with `routes!` share one handler function per path and method, and `split_for_parts` turns the collected router into the axum `Router` plus the OpenAPI document.

@@ -55,4 +55,4 @@ pnpm install --frozen-lockfile
 PUBLIC_API_URL=https://api.example.com pnpm --filter @rustinit/web build
 ```
 
-Serve `apps/web/dist` from a static host with a fallback to `index.html` for client-side routes. Add the web hostname to the API's `CORS_ALLOWED_ORIGINS`.
+Serve `apps/web/dist` from a static host with a fallback to `index.html` for client-side routes. Add the web origin (`https://app.example.com`) to the API's `CORS_ALLOWED_ORIGINS`.
