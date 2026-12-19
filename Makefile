@@ -1,4 +1,4 @@
-.PHONY: help install update update-latest setup dev dev-api dev-web run-api migrate seed migrations contracts test test-db test-bruno lint format type-check boundaries check ci build clean
+.PHONY: help install update update-latest setup dev dev-api dev-web run-api migrate seed migrations contracts test test-db test-bruno lint format type-check boundaries audit check ci build clean
 
 .DEFAULT_GOAL := help
 
@@ -26,6 +26,7 @@ help:
 	@echo "  format         Auto-fix formatting and lint"
 	@echo "  type-check     cargo check + tsc across the workspace"
 	@echo "  boundaries     Enforce crate dependency rules"
+	@echo "  audit          Dependency advisories, licenses, and sources (needs cargo-deny and the network)"
 	@echo "  check          format + lint + type-check + test + boundaries"
 	@echo "  ci             check without writes, plus contract drift"
 	@echo "  build          Release API binaries + production web bundle"
@@ -96,6 +97,7 @@ test-bruno:
 lint:
 	cargo fmt --all --check
 	cargo clippy --workspace --all-targets --all-features -- -D warnings
+	cargo clippy -p rustinit-api --all-targets --no-default-features -- -D warnings
 	bash scripts/lint-rust-imports.sh
 	pnpm check:all
 	pnpm check:markdown
@@ -111,6 +113,15 @@ type-check:
 
 boundaries:
 	pnpm boundaries
+
+# The Security workflow runs the same checks; `deny.toml` holds the rules.
+audit:
+	@command -v cargo-deny >/dev/null || (echo "Install cargo-deny first: cargo install --locked cargo-deny" && false)
+	cargo deny --all-features check
+	@if [ -f packages/native/Cargo.toml ]; then \
+		cargo deny --all-features --manifest-path packages/native/Cargo.toml check; \
+	fi
+	pnpm audit --prod
 
 check: format lint type-check test boundaries
 

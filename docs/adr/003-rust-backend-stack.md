@@ -14,7 +14,7 @@ The template keeps the layout and tooling of our TypeScript starter (Hono API, R
 | --- | --- | --- |
 | HTTP framework | Hono | axum on Tokio |
 | Middleware | Hono middleware | axum `from_fn` middleware + `tower-http` CORS |
-| OpenAPI | `@hono/zod-openapi` + Swagger UI | `utoipa` + `utoipa-axum`; Swagger UI page loads assets from a CDN |
+| OpenAPI | `@hono/zod-openapi` + Swagger UI | `utoipa` + `utoipa-axum`; Swagger UI compiled in with `utoipa-swagger-ui` (`vendored`), served only in `local` |
 | Database | Drizzle + `pg` | sqlx (Postgres, runtime-checked queries, embedded migrations) |
 | Logging | `Logger` port + console / pino | `tracing` facade + `tracing-subscriber` (readable locally, JSON elsewhere) |
 | Errors | `DomainError` subclasses | `DomainError` enum (`thiserror`) mapped by `HttpError` |
@@ -54,7 +54,7 @@ Further choices:
 | --- | --- |
 | actix-web | Mature, but its own actor-based ecosystem; axum composes with `tower` middleware used across Tokio projects |
 | Diesel | See [ADR-002](./002-database-migrations-and-seed.md) |
-| `utoipa-swagger-ui` | Downloads Swagger UI during the build, which breaks offline and locked-down builds |
+| Swagger UI from a CDN | A third-party request from the docs page; `utoipa-swagger-ui` with `vendored` embeds the assets and downloads nothing during the build |
 | Compile-time checked sqlx macros | Need `DATABASE_URL` or a committed `.sqlx` cache for every build |
 
 ## References

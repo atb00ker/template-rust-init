@@ -20,7 +20,7 @@ use rustinit_core::TokenVerifier;
 use crate::request_id;
 
 /// Routes that never require a token.
-pub const PUBLIC_PATHS: [&str; 5] = ["/", "/health", "/health/ready", "/doc", "/ui"];
+pub const PUBLIC_PATHS: [&str; 3] = ["/", "/health", "/health/ready"];
 
 /// The verified caller, available to handlers as `Extension<UserId>`.
 #[derive(Clone, Debug, Eq, PartialEq)]
