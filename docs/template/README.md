@@ -22,6 +22,8 @@ Maintain shared policy in DotMCP. Link to the applicable page from the local gui
 
 Record participating projects when they adopt the template. Use [the change log](changes.md) for the origin, applicability and adoption status of each change. Historical entries document earlier decisions. The current workspace guide lists active guidance.
 
+See the [shared rules and skills rollout](changes.md#shared-rules-and-skills-rollout) for adoption and verification across the downstream repositories.
+
 ## Applying a Shared Change
 
 1. Identify the reusable part of an improvement. Change shared policy in DotMCP, or generalize a RustInit implementation using neutral names and paths.
