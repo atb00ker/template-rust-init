@@ -33,9 +33,7 @@ const HomePage = () => {
       <PageTitle />
       <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
         <h1 className="text-2xl font-bold">RustInit</h1>
-        <p className="mt-2 text-sm text-gray-600">
-          A starter with a Rust (axum) API and a React web app.
-        </p>
+        <p className="mt-2 text-sm text-gray-600">A starter with a Rust API and a React web app.</p>
 
         <div className="mt-6 flex items-center justify-between rounded-lg bg-gray-50 px-4 py-3">
           <span className="text-sm font-medium text-gray-700">API health</span>

@@ -17,7 +17,7 @@
 
 </div>
 
-A monorepo starter for full-stack projects: a Rust (axum) API and a React web app on top of shared packages that follow a clean / domain-driven architecture. It ships with health-check endpoints only: a clean starting point rather than a specific product.
+A monorepo starter for full-stack projects: a Rust API and a React web app on top of shared packages that follow a clean / domain-driven architecture. It ships with health-check endpoints only: a clean starting point rather than a specific product.
 
 ---
 
@@ -68,20 +68,15 @@ make dev-web        # web only on :4000
 | `make contracts` | Regenerate TypeScript bindings from the Rust contracts |
 | `pnpm db:stop` / `pnpm db:reset` | Stop or reset the Postgres container |
 | `make test` | Rust and TypeScript unit tests |
-| `make test-db` | Tests that need Postgres |
-| `make test-bruno` | Bruno API tests |
-| `make lint` | rustfmt, Clippy, Rust import paths, Biome, markdownlint |
-| `make format` | Auto-fix lint and format |
-| `make type-check` | `cargo check` + TypeScript across the workspace |
-| `make boundaries` | Enforce crate dependency rules |
-| `make check` | format + lint + type-check + test + boundaries |
-| `make ci` | Same checks without writes, plus contract drift |
+| `make check` | Format, lint, type-check, run unit tests, and check dependency boundaries |
 | `make build` | Release binaries + production web bundle |
 | `make clean` | Wipe build output, dependencies, and the database volume |
 
 Use `make help` to list targets available in this checkout, including optional native builds when present. The individual app READMEs cover their build prerequisites.
 
 After `make update` or `make update-latest`, run `make check` to catch breaking changes.
+
+See [local checks](CLAUDE.md#local-checks) for Postgres and Bruno integration tests.
 
 ---
 

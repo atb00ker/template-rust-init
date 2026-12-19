@@ -55,7 +55,7 @@ mod tests {
     use crate::{DbConfig, Env};
 
     #[tokio::test]
-    #[ignore = "requires Postgres via make test-db"]
+    #[ignore = "requires Postgres; see the local checks in CLAUDE.md"]
     async fn startup_migration_modes() -> Result<(), BoxError> {
         let config = DbConfig::parse(&Env::load())?;
         // Keep both migration history and the fixture private to a single session.
