@@ -14,7 +14,7 @@ use axum::middleware::{from_fn, from_fn_with_state};
 use rustinit_core::{NoopTokenVerifier, RejectingTokenVerifier, TokenVerifier};
 use rustinit_database::DbPool;
 use rustinit_middleware::{
-    CorsOptions, auth, cors, not_found, request_id, request_logger, security_headers,
+    CorsOptions, auth, cors, deadline, not_found, request_id, request_logger, security_headers,
 };
 
 pub use crate::config::{AppConfig, AppState};
@@ -61,6 +61,7 @@ pub fn create_app(dependencies: AppDependencies) -> Router {
     drop(openapi);
 
     guarded
+        .layer(from_fn(deadline))
         .layer(from_fn(request_logger))
         .layer(from_fn(request_id))
         .layer(from_fn(security_headers))

@@ -1126,6 +1126,8 @@ version = "0.0.0"
 dependencies = [
  "axum",
  "http-body-util",
+ "hyper",
+ "hyper-util",
  "rustinit-contracts",
  "rustinit-core",
  "rustinit-database",
