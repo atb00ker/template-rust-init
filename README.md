@@ -82,7 +82,7 @@ make dev-web        # web only on :4000
 
 Use `make help` to list targets available in this checkout, including optional native builds when present. The individual app READMEs cover their build prerequisites.
 
-After `make update` or `make update-latest`, run `make check` to catch breaking changes.
+After `make update` or `make update-latest`, run `make check` to catch breaking changes. Updates follow the seven-day cooldown in [dependency updates](./docs/dependency-updates.md); pnpm enforces it, Cargo does not.
 
 ---
 
