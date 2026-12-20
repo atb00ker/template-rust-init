@@ -44,8 +44,8 @@ impl AppConfig {
         if cors_allowed_origins.len() != cors_entries.len() {
             parser.reject("CORS_ALLOWED_ORIGINS");
         }
-        // Production must verify tokens; a forgotten flag must not leave the API open.
-        if auth_disabled && environment == Environment::Production {
+        // Only a developer's machine may skip token checks; a deployed server never runs open.
+        if auth_disabled && !environment.is_local() {
             parser.reject("AUTH_DISABLED");
         }
         parser.finish("api.config.env.invalid")?;
@@ -125,14 +125,16 @@ mod tests {
     }
 
     #[test]
-    fn refuses_disabled_auth_in_production() {
-        let error = AppConfig::parse(&env(&[
-            ("ENVIRONMENT", "production"),
-            ("AUTH_DISABLED", "true"),
-        ]))
-        .expect_err("refused");
-        assert_eq!(error.key, "api.config.env.invalid");
-        assert_eq!(error.fields, vec!["AUTH_DISABLED"]);
+    fn refuses_disabled_auth_outside_local() {
+        for environment in ["development", "staging", "production"] {
+            let error = AppConfig::parse(&env(&[
+                ("ENVIRONMENT", environment),
+                ("AUTH_DISABLED", "true"),
+            ]))
+            .expect_err("refused");
+            assert_eq!(error.key, "api.config.env.invalid");
+            assert_eq!(error.fields, vec!["AUTH_DISABLED"], "{environment}");
+        }
     }
 
     #[test]
