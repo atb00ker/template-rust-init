@@ -19,7 +19,6 @@ export const REQUEST_ID_HEADER = "X-Request-Id";
 
 export const rootResponseSchema = z.object({
   status: z.string(),
-  environment: z.string(),
 }) satisfies z.ZodType<RootResponse>;
 
 export const healthResponseSchema = z.object({

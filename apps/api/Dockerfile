@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1.21@sha256:27f9262d43452075f3c410287a2c43f5ef1bf7ec2bb06e8c9eeb1b8d453087bc
 # Build from the repository root. See docs/deployment-container.md.
 
+# The pinned Rust image brings the C compiler, linker, and CA bundle, so nothing is installed here.
 FROM rust:1.100.1-alpine@sha256:68c96a48cf7f805dc474b7f73379b03b79753d9894bf35d2fbdfa5c59b06e8b0 AS build
-RUN apk add --no-cache build-base ca-certificates
+SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 WORKDIR /app
 
 COPY .cargo/config.toml .cargo/config.toml
@@ -13,7 +14,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/app/target \
     target="$(rustc -vV | sed -n 's/^host: //p')" \
     && RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --locked \
-        --target "$target" -p rustinit-api --bin server \
+        --target "$target" -p rustinit-api --no-default-features --bin server \
     && cp "target/$target/release/server" /server \
     && readelf -l -d /server > /server.elf \
     && ! grep -Eq 'INTERP|NEEDED' /server.elf

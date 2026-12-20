@@ -24,7 +24,7 @@ sudo apt-get install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2
 
 ## Talking to the API
 
-The web build calls `PUBLIC_API_URL` (`apps/web/.env.example`). Add that origin to `connect-src` in `tauri.conf.json`, and allow the app's origin in the API's `CORS_ALLOWED_ORIGINS` (`tauri.localhost`; [docs/env.md](../../docs/env.md)).
+The web build calls `PUBLIC_API_URL` (`apps/web/.env.example`). Add that origin to `connect-src` in `tauri.conf.json`, and allow the app's origin in the API's `CORS_ALLOWED_ORIGINS` (`tauri://localhost` on Linux and macOS, `http://tauri.localhost` on Windows; [docs/env.md](../../docs/env.md)).
 
 ## Signing
 

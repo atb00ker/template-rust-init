@@ -1,4 +1,4 @@
-.PHONY: help install update update-latest setup dev dev-api dev-web run-api migrate seed migrations contracts test check build clean
+.PHONY: help install update update-latest setup dev dev-api dev-web run-api migrate seed migrations contracts test audit check build clean
 
 .DEFAULT_GOAL := help
 
@@ -20,6 +20,7 @@ help:
 	@echo "  migrations     Scaffold a migration pair (name=<name>)"
 	@echo "  contracts      Regenerate TypeScript bindings from Rust contracts"
 	@echo "  test           Rust and TypeScript unit tests"
+	@echo "  audit          Dependency advisories, licenses, and sources (needs cargo-deny and the network)"
 	@echo "  check          Format, lint, type-check, test, and check dependency boundaries"
 	@echo "  build          Release API binaries + production web bundle"
 	@if [ -f native.mk ]; then \
@@ -85,10 +86,20 @@ check:
 	pnpm check:fix:all
 	pnpm check:markdown:fix
 	cargo clippy --workspace --all-targets --all-features -- -D warnings
+	cargo clippy -p rustinit-api --all-targets --no-default-features -- -D warnings
 	bash scripts/lint-rust-imports.sh
 	pnpm type-check
 	$(MAKE) --no-print-directory test
 	pnpm boundaries
+
+# The Security workflow runs the same checks; `deny.toml` holds the rules.
+audit:
+	@command -v cargo-deny >/dev/null || (echo "Install cargo-deny first: cargo install --locked cargo-deny" && false)
+	cargo deny --all-features check
+	@if [ -f packages/native/Cargo.toml ]; then \
+		cargo deny --all-features --manifest-path packages/native/Cargo.toml check; \
+	fi
+	pnpm audit --prod
 
 build:
 	cargo build --release -p rustinit-api -p rustinit-database
