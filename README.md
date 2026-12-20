@@ -103,6 +103,7 @@ The generator excludes local credentials, Git metadata, symlinks, installed depe
 - `rustinit` database and package name -> `my_app`
 - `RustInit` display name -> the `--title` value
 - `app.rustinit` Tauri identifier -> `app.myapp` (letters and digits only, as Android requires)
+- `https://api.example.com` in the release CSP of the Tauri apps -> the `--api-origin` value, which must be an HTTPS origin. Development builds keep `http://localhost:3000` (`devCsp`). The flag is required unless `--no-native` leaves the apps out
 
 It leaves out what belongs to the template itself: `docs/brand` (the RustInit brand kit), `docs/product` (the template's own idea and requirements), `docs/template` (the list of repos that share its conventions), and the bootstrap script. The README starts with a plain title; add the project's own brand kit under `docs/brand/`. `LICENSE` is copied unchanged.
 

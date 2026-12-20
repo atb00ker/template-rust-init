@@ -3,10 +3,10 @@
  * Bootstrap a new project from this template.
  *
  * Usage:
- *   node scripts/create-project.mjs <target-dir> --name <project-name> [--scope <@scope>] [--title <Display Name>] [--no-native] [--skip-git-init]
+ *   node scripts/create-project.mjs <target-dir> --name <project-name> [--scope <@scope>] [--title <Display Name>] (--api-origin <https://api.host> | --no-native) [--skip-git-init]
  *
  * Example:
- *   node scripts/create-project.mjs ../my-app --name my-app --title "My App"
+ *   node scripts/create-project.mjs ../my-app --name my-app --title "My App" --api-origin https://api.my-app.com
  *
  * What it does:
  *   1. Copies the template to <target-dir> (excluding target, node_modules, .git, build output).
@@ -21,6 +21,8 @@
  *      script) and gives the README a plain header with the new title.
  *   4. With --no-native, leaves out the Tauri apps (apps/dap, apps/apk, apps/ios,
  *      packages/native, native.mk, and their workflow) for API and web only projects.
+ *      Otherwise --api-origin is required: the release CSP of every Tauri app lets the web
+ *      view connect only to that HTTPS origin (development builds keep http://localhost:3000).
  *   5. Formats the Rust code again (`cargo fmt`), since new crate names reorder imports.
  *   6. Optionally initializes a fresh git repository.
  */
@@ -103,6 +105,46 @@ function toSlug(name) {
     .replace(/[_\s]+/g, "-")
     .replace(/[^a-zA-Z0-9-]/g, "")
     .toLowerCase();
+}
+
+// The API origin the template's release CSP names until a project sets its own.
+const PLACEHOLDER_API_ORIGIN = "https://api.example.com";
+
+/** The HTTPS origin in `value` (no path, query, or credentials), or null. */
+function httpsOrigin(value) {
+  try {
+    const url = new URL(value);
+    const bare = url.pathname === "/" && !url.search && !url.hash && !url.username && !url.password;
+    return url.protocol === "https:" && bare && value.replace(/\/$/, "") === url.origin
+      ? url.origin
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The `--api-origin` the Tauri apps need, or null with `--no-native`; exits when it is missing. */
+function requiredApiOrigin(flags) {
+  if (flags["no-native"]) return null;
+  const origin = httpsOrigin(flags["api-origin"] ?? "");
+  if (!origin) {
+    console.error(
+      "The Tauri apps need --api-origin, the API's HTTPS origin (https://api.my-app.com), for their release CSP; pass --no-native to leave the apps out."
+    );
+    process.exit(1);
+  }
+  return origin;
+}
+
+/** Puts `origin` into the release CSP of every Tauri app (none with `--no-native`). */
+async function setApiOrigin(targetPath, origin) {
+  if (!origin) return;
+  for (const app of ["apps/dap", "apps/apk", "apps/ios"]) {
+    const file = join(targetPath, app, "tauri.conf.json");
+    const config = await readFile(file, "utf8");
+    await writeFile(file, config.replaceAll(PLACEHOLDER_API_ORIGIN, origin));
+  }
+  console.log(`The Tauri apps' release CSP allows the API at ${origin}.`);
 }
 
 function normalizeScope(scope, slug) {
@@ -193,7 +235,7 @@ async function main() {
 
   if (!target || !projectName) {
     console.error(
-      "Usage: node scripts/create-project.mjs <target-dir> --name <project-name> [--scope <@scope>] [--title <Display Name>] [--no-native] [--skip-git-init]"
+      "Usage: node scripts/create-project.mjs <target-dir> --name <project-name> [--scope <@scope>] [--title <Display Name>] (--api-origin <https://api.host> | --no-native) [--skip-git-init]"
     );
     process.exit(1);
   }
@@ -203,6 +245,8 @@ async function main() {
   const snake = toSnakeCase(projectName);
   const scope = normalizeScope(flags.scope, slug);
   const title = flags.title ?? projectName;
+
+  const apiOrigin = requiredApiOrigin(flags);
 
   if (!/^[a-z][a-z0-9-]*$/.test(slug)) {
     console.error(`Project name must start with a letter: ${projectName}`);
@@ -250,6 +294,8 @@ async function main() {
     await writeFile(workspace, packages.replace(/^ {2}- apps\/(apk|dap|ios)\n/gm, ""));
     console.log("Left out the desktop and mobile apps (--no-native).");
   }
+
+  await setApiOrigin(targetPath, apiOrigin);
 
   // Tauri identifiers and Android package names allow letters, digits, and dots only.
   const identifier = `app.${snake.replaceAll("_", "")}`;

@@ -3,6 +3,7 @@
 use std::process::ExitCode;
 
 use rustinit_api::helpers::bootstrap::ApiContext;
+use rustinit_api::helpers::serve::{Limits, serve as serve_app};
 use rustinit_core::BoxError;
 use rustinit_database::operations::migrate;
 use tokio::net::TcpListener;
@@ -51,9 +52,7 @@ async fn serve(context: ApiContext) -> Result<(), BoxError> {
         "api.server.listening"
     );
 
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown())
-        .await?;
+    serve_app(listener, app, Limits::default(), shutdown()).await?;
 
     db.close().await;
     tracing::info!("api.server.stopped");
