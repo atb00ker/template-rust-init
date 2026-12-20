@@ -150,7 +150,7 @@ async function rewriteTokens(root, rewrite) {
 
 /** Drops the template's logo header, bootstrap section, and brand link from the README. */
 function trimReadme(text, title) {
-  const header = `# ${title}\n\nStarted from [Rust Initialization](https://github.com/atb00ker/template-rust-init): a Rust (axum) API and a React web app on a clean, domain-driven structure. Describe what this project does here.\n`;
+  const header = `# ${title}\n\nStarted from [Rust Initialization](https://github.com/atb00ker/template-rust-init): a Rust API and a React web app on a clean, domain-driven structure. Describe what this project does here.\n`;
   const body = text.slice(text.indexOf("\n---\n"));
   return `${header}${body}`
     .replace(/\n## Bootstrapping a New Project\n[\s\S]*?\n---\n/, "\n")
@@ -276,7 +276,7 @@ async function main() {
       });
     } catch {
       console.warn(
-        `Could not run cargo fmt on ${manifest}; run \`make format\` before \`make lint\`.`
+        `Could not run cargo fmt on ${manifest}; run \`cargo fmt --all --manifest-path ${manifest}\` in the new project.`
       );
     }
   }

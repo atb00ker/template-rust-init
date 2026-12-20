@@ -164,13 +164,13 @@ jobs:
         run: bash scripts/lint-rust-imports.sh
 
       - name: Enforce dependency boundaries
-        run: make boundaries
+        run: pnpm boundaries
 
       - name: Run unit tests
         run: cargo test --workspace --locked
 
       - name: Run database tests
-        run: make test-db
+        run: bash scripts/with-env.sh apps/api/.env.local cargo test --workspace -- --ignored
 
       - name: Check contract bindings are current
         run: |
@@ -184,7 +184,7 @@ jobs:
       - name: Run Bruno smoke tests
         env:
           BRUNO_API_EXECUTABLE: target/release/server
-        run: make test-bruno
+        run: bash scripts/test-bruno.sh
 
       - name: Verify the static container and manual migration command
         if: needs.scope.outputs.image == 'true' && github.event_name != 'push'
