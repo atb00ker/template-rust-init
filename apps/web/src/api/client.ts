@@ -28,9 +28,7 @@ async function readError(response: Response): Promise<ApiError> {
 }
 
 export async function apiFetch<T>(path: string, schema: ResponseSchema<T>): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: { [REQUEST_ID_HEADER]: crypto.randomUUID() },
-  });
+  const response = await fetch(`${API_URL}${path}`);
 
   if (!response.ok) {
     const error = await readError(response);

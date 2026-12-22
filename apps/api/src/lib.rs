@@ -14,7 +14,8 @@ use axum::middleware::{from_fn, from_fn_with_state};
 use rustinit_core::{NoopTokenVerifier, RejectingTokenVerifier, TokenVerifier};
 use rustinit_database::DbPool;
 use rustinit_middleware::{
-    CorsOptions, auth, cors, deadline, not_found, request_id, request_logger, security_headers,
+    CorsOptions, auth, catch_panics, cors, deadline, method_not_allowed, not_found, request_id,
+    request_logger, security_headers,
 };
 
 pub use crate::config::{AppConfig, AppState};
@@ -49,6 +50,7 @@ pub fn create_app(dependencies: AppDependencies) -> Router {
     // `layer` wraps everything added before it, so the last layer is the outermost. The docs
     // routes join after the guard: they exist only in `local` and need no token there.
     let guarded = router
+        .method_not_allowed_fallback(method_not_allowed)
         .fallback(not_found)
         .layer(from_fn_with_state(verifier, auth));
     #[cfg(feature = "docs")]
@@ -62,6 +64,7 @@ pub fn create_app(dependencies: AppDependencies) -> Router {
 
     guarded
         .layer(from_fn(deadline))
+        .layer(catch_panics())
         .layer(from_fn(request_logger))
         .layer(from_fn(request_id))
         .layer(from_fn(security_headers))

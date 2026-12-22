@@ -139,6 +139,20 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn other_methods_return_the_error_envelope() {
+        let request = Request::builder()
+            .method("POST")
+            .uri("/health")
+            .body(Body::empty())
+            .expect("request");
+        let response = send(app(), request).await;
+        assert_eq!(response.status, StatusCode::METHOD_NOT_ALLOWED);
+        assert_eq!(response.headers["allow"], "GET,HEAD");
+        assert_eq!(response.body["code"], "METHOD_NOT_ALLOWED");
+        assert!(response.body["requestId"].is_string());
+    }
+
+    #[tokio::test]
     async fn health_stays_public_when_auth_is_enabled() {
         let verifier = Some(Arc::new(RejectingTokenVerifier) as Arc<_>);
         let response = get(app_with(config(), verifier), "/health").await;
