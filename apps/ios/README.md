@@ -9,4 +9,4 @@ The Tauri 2 app for iOS: the `apps/web` build in a system web view, with the sha
 
 ## Build
 
-iOS needs a Mac with Xcode. From this folder, run `pnpm tauri ios init` once (it writes the Xcode project to `gen/apple`), then `pnpm tauri ios dev` or `pnpm tauri ios build` with your Apple team. CI only checks that the Rust code compiles for iOS, on the default branch.
+iOS needs a Mac with Xcode. From this folder, run `pnpm tauri ios init` once (it writes the Xcode project to `gen/apple`), then `pnpm tauri ios dev` or `pnpm tauri ios build` with your Apple team. The CI job that checks that the Rust code compiles for iOS is off until work on the iOS app starts; set the repository variable `IOS_BUILDS` to `true` to turn it on.
