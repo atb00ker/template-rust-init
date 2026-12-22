@@ -16,9 +16,14 @@ Maintain shared policy in DotMCP. Link to the applicable page from the local gui
 
 | Repo | Kind | Applicable Template Changes |
 | --- | --- | --- |
+| [host39/taskies](https://github.com/host39/taskies), [host39/milestones](https://github.com/host39/milestones), [host39/habits](https://github.com/host39/habits) | API, web, Tauri | Shared app patterns with their own integration boundaries |
+| [host39/headquarter](https://github.com/host39/headquarter) | API, web, device agent | Shared app patterns, checks for the agent builds |
 | [host39/copilot](https://github.com/host39/copilot) | API, web, Tauri | App architecture, checks and platform tooling in use |
+| [host39/chisel](https://github.com/host39/chisel), [host39/homebeats](https://github.com/host39/homebeats), [host39/fileso](https://github.com/host39/fileso), [host39/inkspace](https://github.com/host39/inkspace), [host39/networthdb](https://github.com/host39/networthdb) | API, web | Generated from the template, all changes apply |
+| [atb00ker/proton-pack](https://github.com/atb00ker/proton-pack) | API, OpenWrt package | Shared HTTP layer and checks |
+| [host39/sshable](https://github.com/host39/sshable) | Tauri desktop app | Checks, guards and guidance |
+| [host39/rolodex](https://github.com/host39/rolodex), [atb00ker/palladium](https://github.com/atb00ker/palladium), [host39/ztnet](https://github.com/host39/ztnet) | Own layout | Checks, guards and guidance |
 | [atb00ker/rsauth](https://github.com/atb00ker/rsauth) | Rust library | Applicable Rust, database and Markdown conventions |
-| [host39/taskies](https://github.com/host39/taskies) | API, web, MCP, Tauri | Shared app patterns with its own integration boundaries |
 
 Record participating projects when they adopt the template. Use [the change log](changes.md) for the origin, applicability and adoption status of each change. Historical entries document earlier decisions. The current workspace guide lists active guidance.
 
