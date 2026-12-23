@@ -4,7 +4,7 @@ import path from "node:path";
 import type { RsbuildPlugin } from "@rsbuild/core";
 
 /** Files above this size are saved for offline use when the app first asks for them. */
-const PRECACHE_LIMIT = 3 * 1024 * 1024;
+const PRECACHE_LIMIT = 4 * 1024 * 1024;
 
 type Options = {
   /** Paths the server answers itself. The worker never touches a request below them. */
@@ -36,10 +36,10 @@ export function pluginPwa({ serverPaths, publicFiles = [] }: Options): RsbuildPl
           if (!entries.length)
             throw new Error("index.html names no script or style of this build.");
 
-          const files = Object.keys(assets)
-            .filter((name) => name.startsWith("static/") && !/\.(?:map|txt|gz|br)$/.test(name))
-            .filter((name) => assets[name].size() <= PRECACHE_LIMIT)
-            .map((name) => `/${name}`)
+          const files = Object.entries(assets)
+            .filter(([name]) => name.startsWith("static/") && !/\.(?:map|txt|gz|br)$/.test(name))
+            .filter(([, asset]) => asset.size() <= PRECACHE_LIMIT)
+            .map(([name]) => `/${name}`)
             .sort();
           const worker = readFileSync(path.join(import.meta.dirname, "worker.js"), "utf8");
           const version = digest(
