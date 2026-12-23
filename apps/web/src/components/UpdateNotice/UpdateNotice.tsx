@@ -10,7 +10,7 @@ export const UpdateNotice: FC = () => {
 
   return (
     <div
-      role="status"
+      aria-live="polite"
       className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center"
     >
       {outdated && !dismissed && (
