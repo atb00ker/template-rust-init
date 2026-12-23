@@ -4,6 +4,7 @@ One row per change that moved upstream or flowed downstream, newest first. "n/a"
 
 | Date | Change | From | Template | copilot | rsauth | taskies |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 | The iOS shell, its CI job and its documentation are gone: the supported platforms are Android, Linux, macOS and Windows | Owner decision | This change | n/a (no iOS shell) | n/a (library) | Same change |
 | 2026-12-22 | The iOS job in `native.yml` is off until the repository variable `IOS_BUILDS` is `true` | No iOS work yet; also [habits#59](https://github.com/host39/habits/pull/59) | This change | n/a (no iOS app) | n/a (library) | [taskies#245](https://github.com/host39/taskies/pull/245) |
 | 2026-12-22 | `RawBody` replaces `axum::body::Bytes` in handlers, so an upload over the route's limit answers `413` with the shared body (`PAYLOAD_TOO_LARGE`) instead of plain text | Rolodex, Chisel | This change | n/a (multipart uploads already answer with it) | n/a (library) | n/a (attachments are read with their own limit) |
 | 2026-12-22 | Habits takes the second hardening pass (#79): bounded shutdown, logged panics with the shared `500`, and the shared `405` body. The rest was already fine there | [habits#53](https://github.com/host39/habits/pull/53) | #79 | n/a (Habits only) | n/a (Habits only) | n/a (Habits only) |

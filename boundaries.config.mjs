@@ -12,9 +12,9 @@ export default {
       name: "native-no-apps",
       severity: "error",
       comment:
-        "packages/native is shared by the Tauri apps: it must not depend on an app (apps/dap, apps/apk, apps/ios, apps/api)",
+        "packages/native is shared by the Tauri apps: it must not depend on an app (apps/dap, apps/apk, apps/api)",
       from: "rustinit-native",
-      to: ["rustinit-dap", "rustinit-apk", "rustinit-ios", "rustinit-api"],
+      to: ["rustinit-dap", "rustinit-apk", "rustinit-api"],
       optional: true,
     },
     {

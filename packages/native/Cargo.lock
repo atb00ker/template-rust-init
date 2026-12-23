@@ -2539,16 +2539,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustinit-ios"
-version = "0.0.0"
-dependencies = [
- "rustinit-native",
- "tauri",
- "tauri-build",
- "tracing",
-]
-
-[[package]]
 name = "rustinit-native"
 version = "0.0.0"
 dependencies = [
