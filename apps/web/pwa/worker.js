@@ -83,7 +83,7 @@ self.addEventListener("fetch", (event) => {
   if (request.headers.has("Range")) return;
   if (serverPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`))) return;
 
-  if (request.mode === "navigate") event.respondWith(fresh(request, PAGE));
+  if (request.destination === "document") event.respondWith(fresh(request, PAGE));
   else if (publicFiles.includes(pathname)) event.respondWith(fresh(request, pathname));
   else if (pathname.startsWith("/static/")) event.respondWith(file(request));
 });

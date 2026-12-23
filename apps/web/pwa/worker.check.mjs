@@ -15,7 +15,7 @@ const build = {
 };
 
 /** Whether the worker answers a request, or leaves it to the browser. */
-function answers(url, { method = "GET", mode = "cors", headers = {} } = {}) {
+function answers(url, { method = "GET", destination = "", headers = {} } = {}) {
   const listeners = {};
   const source = readFileSync(path.join(import.meta.dirname, "worker.js"), "utf8");
   vm.runInNewContext(source.replace('"__BUILD__"', JSON.stringify(build)), {
@@ -32,7 +32,7 @@ function answers(url, { method = "GET", mode = "cors", headers = {} } = {}) {
   });
   let answered = false;
   listeners.fetch({
-    request: { url, method, mode, headers: new Headers(headers) },
+    request: { url, method, destination, headers: new Headers(headers) },
     respondWith: () => {
       answered = true;
     },
@@ -43,14 +43,14 @@ function answers(url, { method = "GET", mode = "cors", headers = {} } = {}) {
 const app = "https://app.example.com";
 
 test("answers pages and the files of the build", () => {
-  assert.equal(answers(`${app}/lists/1`, { mode: "navigate" }), true);
+  assert.equal(answers(`${app}/lists/1`, { destination: "document" }), true);
   assert.equal(answers(`${app}/static/js/index.1.js`), true);
   assert.equal(answers(`${app}/theme.js`), true);
 });
 
 test("never touches the server's own paths, so no private answer is saved", () => {
   assert.equal(answers(`${app}/api/lists`), false);
-  assert.equal(answers(`${app}/api/files/1`, { mode: "navigate" }), false);
+  assert.equal(answers(`${app}/api/files/1`, { destination: "document" }), false);
   assert.equal(answers(`${app}/health`), false);
 });
 
@@ -59,4 +59,5 @@ test("leaves writes, other servers, partial requests and unknown files to the br
   assert.equal(answers("https://other.example.com/static/a.js"), false);
   assert.equal(answers(`${app}/static/a.mp3`, { headers: { Range: "bytes=0-1" } }), false);
   assert.equal(answers(`${app}/photo.jpg`), false);
+  assert.equal(answers(`${app}/editor.html`, { destination: "iframe" }), false);
 });
