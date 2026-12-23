@@ -1,11 +1,17 @@
 import path from "node:path";
 import { defineConfig } from "@rsbuild/core";
 import { pluginReact } from "@rsbuild/plugin-react";
+import { pluginPwa } from "#pwa";
 
 export default defineConfig({
-  plugins: [pluginReact()],
+  plugins: [pluginReact(), pluginPwa({ serverPaths: ["/api", "/health"] })],
   html: {
     title: "RustInit",
+    meta: { "theme-color": "#f5f5f5" },
+    tags: [
+      { tag: "link", attrs: { rel: "icon", href: "/icons/favicon.svg", type: "image/svg+xml" } },
+      { tag: "link", attrs: { rel: "manifest", href: "/manifest.webmanifest" } },
+    ],
   },
   server: {
     port: 4000,
