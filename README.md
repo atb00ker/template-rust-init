@@ -102,7 +102,7 @@ The generator excludes local credentials, Git metadata, symlinks, installed depe
 
 It leaves out what belongs to the template itself: `docs/brand` (the RustInit brand kit), `docs/product` (the template's own idea and requirements), `docs/template` (the list of repos that share its conventions), and the bootstrap script. The README starts with a plain title; add the project's own brand kit under `docs/brand/`. `LICENSE` is copied unchanged.
 
-Pass `--no-native` for an API and web only project: it leaves out `apps/dap`, `apps/apk`, `packages/native`, `native.mk`, and the `native.yml` workflow (run `make install` afterwards to refresh `pnpm-lock.yaml`).
+Pass `--no-native` for an API and web only project: it leaves out `apps/dca`, `apps/apk`, `packages/native`, `native.mk`, and the `native.yml` workflow (run `make install` afterwards to refresh `pnpm-lock.yaml`).
 Pass `--skip-git-init` to keep your own git setup.
 
 ### Optional Native Shells
@@ -111,7 +111,7 @@ Omitting `--no-native` includes the following Tauri workspace. Use [DotMCP platf
 
 | Path | Package | Responsibility |
 | --- | --- | --- |
-| `apps/dap` | `rustinit-dap` + `@rustinit/dap` | Tauri 2 shell for Linux, Windows, macOS ([README](./apps/dap/README.md)) |
+| `apps/dca` | `rustinit-dca` + `@rustinit/dca` | Tauri 2 shell for Linux, Windows, macOS ([README](./apps/dca/README.md)) |
 | `apps/apk` | `rustinit-apk` + `@rustinit/apk` | Tauri 2 shell for Android ([README](./apps/apk/README.md)) |
 | `packages/native` | `rustinit-native` | Shared Rust for the Tauri shells; root of their own Cargo workspace ([README](./packages/native/README.md)) |
 

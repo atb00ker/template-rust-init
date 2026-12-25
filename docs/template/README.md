@@ -20,7 +20,7 @@ RustInit is a template for end-user applications with a back end and a front end
 | --- | --- |
 | `apps/api`, with its `Dockerfile` | The server |
 | `apps/web` | The web app |
-| `apps/dap`, `apps/apk` | The desktop and Android shells |
+| `apps/dca`, `apps/apk` | The desktop and Android shells |
 | `apps/mcp` and other runnable apps | One folder each |
 | `packages/native` | Code the shells share |
 | `packages/<name>` | Shared crates and npm packages, which never depend on an app |
