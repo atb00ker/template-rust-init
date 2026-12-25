@@ -19,7 +19,7 @@
  *        rustinit     -> <project_name>       (database name, root package name)
  *   3. Leaves out what describes the template itself (its brand kit, product docs, this
  *      script) and gives the README a plain header with the new title.
- *   4. With --no-native, leaves out the Tauri apps (apps/dap, apps/apk,
+ *   4. With --no-native, leaves out the Tauri apps (apps/dca, apps/apk,
  *      packages/native, native.mk, and their workflow) for API and web only projects.
  *      Otherwise --api-origin is required: the release CSP of every Tauri app lets the web
  *      view connect only to that HTTPS origin (development builds keep http://localhost:3000).
@@ -39,7 +39,7 @@ const EXCLUDED_DIRS = new Set(["node_modules", ".git", "target", "dist", "out", 
 
 // The Tauri apps, left out with --no-native.
 const NATIVE_PATHS = [
-  "apps/dap",
+  "apps/dca",
   "apps/apk",
   "packages/native",
   "native.mk",
@@ -138,7 +138,7 @@ function requiredApiOrigin(flags) {
 /** Puts `origin` into the release CSP of every Tauri app (none with `--no-native`). */
 async function setApiOrigin(targetPath, origin) {
   if (!origin) return;
-  for (const app of ["apps/dap", "apps/apk"]) {
+  for (const app of ["apps/dca", "apps/apk"]) {
     const file = join(targetPath, app, "tauri.conf.json");
     const config = await readFile(file, "utf8");
     await writeFile(file, config.replaceAll(PLACEHOLDER_API_ORIGIN, origin));
@@ -290,7 +290,7 @@ async function main() {
     }
     const workspace = join(targetPath, "pnpm-workspace.yaml");
     const packages = await readFile(workspace, "utf8");
-    await writeFile(workspace, packages.replace(/^ {2}- apps\/(apk|dap)\n/gm, ""));
+    await writeFile(workspace, packages.replace(/^ {2}- apps\/(apk|dca)\n/gm, ""));
     console.log("Left out the desktop and mobile apps (--no-native).");
   }
 
