@@ -51,7 +51,7 @@ const TEMPLATE_ONLY_PATHS = [
   "docs/brand",
   "docs/product",
   "docs/template",
-  "TRADEMARKS.md",
+  "BRANDING.md",
   "scripts/create-project.mjs",
 ];
 
@@ -198,7 +198,7 @@ function trimReadme(text, title) {
     .replace(/\n## Bootstrapping a New Project\n[\s\S]*?\n---\n/, "\n")
     .replace(/^- \*\*Brand and logo\*\*.*\n/m, "")
     .replace(/^- \*\*Product\*\*.*\n/m, "")
-    .replace(/\nThe Rust Initialization logo™ .*\n/, "\n")
+    .replace(/^See \[BRANDING\.md\]\(BRANDING\.md\).*\n/m, "")
     .replace(/\nProjects created with `scripts\/create-project\.mjs`.*\n/, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .replace(/\n+$/, "\n");
