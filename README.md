@@ -100,7 +100,7 @@ The generator excludes local credentials, Git metadata, symlinks, installed depe
 - `app.rustinit` Tauri identifier -> `app.myapp` (letters and digits only, as Android requires)
 - `https://api.example.com` in the release CSP of the Tauri apps -> the `--api-origin` value, which must be an HTTPS origin. Development builds keep `http://localhost:3000` (`devCsp`). The flag is required unless `--no-native` leaves the apps out
 
-It leaves out what belongs to the template itself: `docs/brand` (the RustInit brand kit), `docs/product` (the template's own idea and requirements), `docs/template` (the list of repos that share its conventions), `TRADEMARKS.md`, and the bootstrap script. The README starts with a plain title; add the project's own brand kit under `docs/brand/`. `LICENSE` is copied unchanged.
+It leaves out what belongs to the template itself: `docs/brand` (the RustInit brand kit), `docs/product` (the template's own idea and requirements), `docs/template` (the list of repos that share its conventions), `BRANDING.md`, and the bootstrap script. The README starts with a plain title; add the project's own brand kit under `docs/brand/`. `LICENSE` is copied unchanged.
 
 Pass `--no-native` for an API and web only project: it leaves out `apps/dca`, `apps/apk`, `packages/native`, `native.mk`, and the `native.yml` workflow (run `make install` afterwards to refresh `pnpm-lock.yaml`).
 Pass `--skip-git-init` to keep your own git setup.
@@ -167,4 +167,4 @@ See [docs/env.md](./docs/env.md) for the full reference. `make setup` copies `ap
 
 Projects created with `scripts/create-project.mjs` copy this `LICENSE`; replace it if a new project needs different terms.
 
-The Rust Initialization logo™ is a trademark of this project and is not covered by the license. See [TRADEMARKS.md](TRADEMARKS.md) before using it anywhere else.
+See [BRANDING.md](BRANDING.md) for logo and icon reuse, including in forks.
