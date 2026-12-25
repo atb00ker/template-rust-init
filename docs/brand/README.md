@@ -42,3 +42,7 @@ The mark is **Last Block**. Three blocks are the base the template gives you, an
 - Keep clear space around the logo equal to a quarter of the tile.
 - Don't move the tilted block, recolor the blocks or add shadows and gradients.
 - Below 24 px use the favicon.
+
+## Trademark
+
+The Rust Initialization logo™ is a trademark of this project. The repository's license does not cover it or the image files in this folder, and nobody may use them for another project. See [TRADEMARKS.md](../../TRADEMARKS.md).
