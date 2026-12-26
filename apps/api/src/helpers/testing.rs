@@ -16,7 +16,7 @@ use crate::config::AppConfig;
 use crate::{AppDependencies, create_app};
 
 /// Local config whose database is unreachable (port 1), so readiness reports `down`.
-pub fn config() -> AppConfig {
+pub(crate) fn config() -> AppConfig {
     AppConfig {
         environment: Environment::Local,
         host: "127.0.0.1".to_owned(),
@@ -38,7 +38,10 @@ pub fn config() -> AppConfig {
     }
 }
 
-pub fn app_with(config: AppConfig, token_verifier: Option<Arc<dyn TokenVerifier>>) -> Router {
+pub(crate) fn app_with(
+    config: AppConfig,
+    token_verifier: Option<Arc<dyn TokenVerifier>>,
+) -> Router {
     let db = rustinit_database::create_pool(&config.db);
     create_app(AppDependencies {
         config,
@@ -47,17 +50,17 @@ pub fn app_with(config: AppConfig, token_verifier: Option<Arc<dyn TokenVerifier>
     })
 }
 
-pub fn app() -> Router {
+pub(crate) fn app() -> Router {
     app_with(config(), None)
 }
 
-pub struct TestResponse {
-    pub status: StatusCode,
-    pub headers: HeaderMap,
-    pub body: Value,
+pub(crate) struct TestResponse {
+    pub(crate) status: StatusCode,
+    pub(crate) headers: HeaderMap,
+    pub(crate) body: Value,
 }
 
-pub async fn send(app: Router, request: Request<Body>) -> TestResponse {
+pub(crate) async fn send(app: Router, request: Request<Body>) -> TestResponse {
     let response = app.oneshot(request).await.expect("infallible router");
     let status = response.status();
     let headers = response.headers().clone();
@@ -74,7 +77,7 @@ pub async fn send(app: Router, request: Request<Body>) -> TestResponse {
     }
 }
 
-pub async fn get(app: Router, uri: &str) -> TestResponse {
+pub(crate) async fn get(app: Router, uri: &str) -> TestResponse {
     let request = Request::builder()
         .uri(uri)
         .body(Body::empty())
