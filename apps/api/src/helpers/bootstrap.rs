@@ -1,5 +1,7 @@
 //! The composition root prepares the schema before building the HTTP app.
 
+use std::fmt;
+
 use axum::Router;
 use rustinit_core::BoxError;
 use rustinit_database::operations::migrate;
@@ -13,6 +15,15 @@ pub struct ApiContext {
     pub config: AppConfig,
     pub app: Router,
     pub db: DbPool,
+}
+
+impl fmt::Debug for ApiContext {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ApiContext")
+            .field("config", &self.config)
+            .finish_non_exhaustive()
+    }
 }
 
 impl ApiContext {

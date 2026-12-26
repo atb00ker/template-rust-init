@@ -7,7 +7,7 @@ pub mod config;
 pub mod helpers;
 pub mod routes;
 
-use std::sync::Arc;
+use std::{fmt, sync::Arc};
 
 use axum::Router;
 use axum::middleware::{from_fn, from_fn_with_state};
@@ -26,6 +26,15 @@ pub struct AppDependencies {
     /// Overrides the verifier chosen from `AUTH_DISABLED`. Pass a real implementation here when
     /// the project adds authentication.
     pub token_verifier: Option<Arc<dyn TokenVerifier>>,
+}
+
+impl fmt::Debug for AppDependencies {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("AppDependencies")
+            .field("config", &self.config)
+            .finish_non_exhaustive()
+    }
 }
 
 pub fn create_app(dependencies: AppDependencies) -> Router {
