@@ -105,6 +105,8 @@ It leaves out what belongs to the template itself: `docs/brand` (the RustInit br
 Pass `--no-native` for an API and web only project: it leaves out `apps/dca`, `apps/apk`, `packages/native`, `native.mk`, and the `native.yml` workflow (run `make install` afterwards to refresh `pnpm-lock.yaml`).
 Pass `--skip-git-init` to keep your own git setup.
 
+Pass `--auth` to generate RSAuth sign-in, sign-out, and account recovery. See the [accounts guide](./docs/accounts.md) for deployment settings and conformance.
+
 ### Optional Native Shells
 
 Omitting `--no-native` includes the following Tauri workspace. Use [DotMCP platform guidance](https://github.com/atb00ker/dotmcp/blob/main/development/rules/PLATFORMS.md) to decide which clients belong in the project.

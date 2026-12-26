@@ -3,7 +3,7 @@
  * Bootstrap a new project from this template.
  *
  * Usage:
- *   node scripts/create-project.mjs <target-dir> --name <project-name> [--scope <@scope>] [--title <Display Name>] (--api-origin <https://api.host> | --no-native) [--skip-git-init]
+ *   node scripts/create-project.mjs <target-dir> --name <project-name> [--scope <@scope>] [--title <Display Name>] (--api-origin <https://api.host> | --no-native) [--auth] [--skip-git-init]
  *
  * Example:
  *   node scripts/create-project.mjs ../my-app --name my-app --title "My App" --api-origin https://api.my-app.com
@@ -23,6 +23,7 @@
  *      packages/native, native.mk, and their workflow) for API and web only projects.
  *      Otherwise --api-origin is required: the release CSP of every Tauri app lets the web
  *      view connect only to that HTTPS origin (development builds keep http://localhost:3000).
+ *      With --auth, adds the pinned RSAuth server adapter and account screens.
  *   5. Formats the Rust code again (`cargo fmt`), since new crate names reorder imports.
  *   6. Optionally initializes a fresh git repository.
  */
@@ -53,6 +54,12 @@ const TEMPLATE_ONLY_PATHS = [
   "docs/template",
   "BRANDING.md",
   "scripts/create-project.mjs",
+  "scripts/add-accounts.mjs",
+  "scripts/add-account-web.mjs",
+  "scripts/check-recovery.sh",
+  ".github/workflows/recovery-conformance.yml",
+  "conformance",
+  "templates/accounts",
 ];
 
 const TEMPLATE_DOCS_URL = "https://github.com/atb00ker/template-rust-init/blob/main/docs/template/";
@@ -81,7 +88,7 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg.startsWith("--")) {
       const key = arg.slice(2);
-      if (key === "skip-git-init" || key === "no-native") {
+      if (key === "skip-git-init" || key === "no-native" || key === "auth") {
         flags[key] = true;
       } else {
         flags[key] = argv[++i];
@@ -229,6 +236,49 @@ function isPrivatePath(rel) {
   return rel === ".claude/settings.local.json" || rel === ".husky/_";
 }
 
+/** Refreshes the copied lockfiles after the pinned account dependencies and the new names are set. */
+function refreshAccountLocks(targetPath) {
+  const options = { cwd: targetPath, stdio: "inherit" };
+  // The pinned OPAQUE crate needs generic-array 0.14.7. Keep the starter's other locked
+  // dependencies wherever Cargo can reuse them.
+  execFileSync("cargo", ["update", "-p", "generic-array@0.14.9", "--precise", "0.14.7"], options);
+  execFileSync(
+    "pnpm",
+    ["install", "--lockfile-only", "--ignore-scripts", "--no-frozen-lockfile"],
+    options
+  );
+}
+
+/** New crate names change the order of imports. */
+function formatRust(targetPath) {
+  const manifests = ["Cargo.toml", "packages/native/Cargo.toml"].filter((manifest) =>
+    existsSync(join(targetPath, manifest))
+  );
+  for (const manifest of manifests) {
+    try {
+      execFileSync("cargo", ["fmt", "--all", "--manifest-path", manifest], {
+        cwd: targetPath,
+        stdio: "ignore",
+      });
+    } catch {
+      console.warn(
+        `Could not run cargo fmt on ${manifest}; run \`cargo fmt --all --manifest-path ${manifest}\` in the new project.`
+      );
+    }
+  }
+}
+
+function nextSteps(target, accounts) {
+  console.log("\nDone. Next steps:");
+  console.log(`  cd ${target}`);
+  if (accounts) {
+    console.log("  Configure the API and web using docs/accounts.md.");
+  }
+  console.log("  make install");
+  console.log("  make setup");
+  console.log("  make dev");
+}
+
 async function main() {
   const { positionals, flags } = parseArgs(process.argv.slice(2));
   const target = positionals[0];
@@ -236,7 +286,7 @@ async function main() {
 
   if (!target || !projectName) {
     console.error(
-      "Usage: node scripts/create-project.mjs <target-dir> --name <project-name> [--scope <@scope>] [--title <Display Name>] (--api-origin <https://api.host> | --no-native) [--skip-git-init]"
+      "Usage: node scripts/create-project.mjs <target-dir> --name <project-name> [--scope <@scope>] [--title <Display Name>] (--api-origin <https://api.host> | --no-native) [--auth] [--skip-git-init]"
     );
     process.exit(1);
   }
@@ -298,6 +348,14 @@ async function main() {
 
   await setApiOrigin(targetPath, apiOrigin);
 
+  if (flags.auth) {
+    const { addAccounts } = await import("./add-accounts.mjs");
+    await addAccounts(targetPath);
+    console.log("Added shared RSAuth accounts (--auth).");
+  } else {
+    await rm(join(targetPath, "docs/accounts.md"), { force: true });
+  }
+
   // Tauri identifiers and Android package names allow letters, digits, and dots only.
   const identifier = `app.${snake.replaceAll("_", "")}`;
   const rewritten = await rewriteTokens(targetPath, (text) =>
@@ -311,22 +369,11 @@ async function main() {
   );
   console.log(`Rewrote tokens in ${rewritten} file(s).`);
 
-  // New crate names change the order of `use` lines, so rustfmt sorts them again.
-  const manifests = ["Cargo.toml", "packages/native/Cargo.toml"].filter((manifest) =>
-    existsSync(join(targetPath, manifest))
-  );
-  for (const manifest of manifests) {
-    try {
-      execFileSync("cargo", ["fmt", "--all", "--manifest-path", manifest], {
-        cwd: targetPath,
-        stdio: "ignore",
-      });
-    } catch {
-      console.warn(
-        `Could not run cargo fmt on ${manifest}; run \`cargo fmt --all --manifest-path ${manifest}\` in the new project.`
-      );
-    }
+  if (flags.auth) {
+    refreshAccountLocks(targetPath);
   }
+
+  formatRust(targetPath);
 
   if (!flags["skip-git-init"]) {
     try {
@@ -337,11 +384,7 @@ async function main() {
     }
   }
 
-  console.log("\nDone. Next steps:");
-  console.log(`  cd ${target}`);
-  console.log("  make install");
-  console.log("  make setup");
-  console.log("  make dev");
+  nextSteps(target, flags.auth);
 }
 
 main().catch((error) => {
