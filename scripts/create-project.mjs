@@ -9,7 +9,7 @@
  *   node scripts/create-project.mjs ../my-app --name my-app --title "My App" --api-origin https://api.my-app.com
  *
  * What it does:
- *   1. Copies the template to <target-dir> (excluding target, node_modules, .git, build output).
+ *   1. Copies tracked template files to <target-dir> (excluding target, node_modules, .git, build output).
  *   2. Rewrites token names across file contents:
  *        app.rustinit -> app.<name>           (Tauri app identifier, letters and digits only)
  *        @rustinit/   -> @<scope>/            (npm workspace scope)
@@ -30,8 +30,17 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { cp, lstat, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, join, resolve, sep } from "node:path";
+import {
+  copyFile,
+  mkdir,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const TEMPLATE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -54,6 +63,7 @@ const TEMPLATE_ONLY_PATHS = [
   "docs/template",
   "BRANDING.md",
   "scripts/create-project.mjs",
+  "scripts/create-project.test.mjs",
   "scripts/add-accounts.mjs",
   "scripts/add-account-web.mjs",
   "scripts/check-recovery.sh",
@@ -236,6 +246,27 @@ function isPrivatePath(rel) {
   return rel === ".claude/settings.local.json" || rel === ".husky/_";
 }
 
+/** Copy tracked working-tree files, without following a replacement symlink. */
+async function copyTrackedFiles(targetPath) {
+  const checkout = await realpath(TEMPLATE_ROOT);
+  const files = execFileSync("git", ["ls-files", "-z", "--cached", "--deduplicate"], {
+    cwd: checkout,
+    encoding: "utf8",
+  }).split("\0");
+  for (const file of files) {
+    if (!file || isPrivatePath(file)) continue;
+    const source = join(checkout, file);
+    const actual = await realpath(source).catch((error) => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+    if (actual !== source || !(await stat(source)).isFile()) continue;
+    const destination = join(targetPath, file);
+    await mkdir(dirname(destination), { recursive: true });
+    await copyFile(source, destination);
+  }
+}
+
 /** Refreshes the copied lockfiles after the pinned account dependencies and the new names are set. */
 function refreshAccountLocks(targetPath) {
   const options = { cwd: targetPath, stdio: "inherit" };
@@ -322,19 +353,7 @@ async function main() {
   console.log(`  title:        ${title}`);
   console.log(`  identifier:   app.${snake.replaceAll("_", "")}`);
 
-  await cp(TEMPLATE_ROOT, targetPath, {
-    recursive: true,
-    filter: async (src) => {
-      const rel = src
-        .slice(TEMPLATE_ROOT.length + 1)
-        .split(sep)
-        .join("/");
-      if (!rel) return true;
-      return !isPrivatePath(rel) && !(await lstat(src)).isSymbolicLink();
-    },
-  });
-
-  await dropTemplateOnly(targetPath, title);
+  await copyTrackedFiles(targetPath);
 
   if (flags["no-native"]) {
     for (const rel of NATIVE_PATHS) {
@@ -355,6 +374,8 @@ async function main() {
   } else {
     await rm(join(targetPath, "docs/accounts.md"), { force: true });
   }
+
+  await dropTemplateOnly(targetPath, title);
 
   // Tauri identifiers and Android package names allow letters, digits, and dots only.
   const identifier = `app.${snake.replaceAll("_", "")}`;

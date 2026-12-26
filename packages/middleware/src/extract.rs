@@ -1,6 +1,7 @@
 //! Request extractors that fail with the shared error body instead of axum's plain text.
 
 use axum::body::Bytes;
+use axum::extract::rejection::JsonRejection;
 use axum::extract::{FromRequest, FromRequestParts, Path, Query, Request};
 use axum::http::StatusCode;
 use axum::http::request::Parts;
@@ -24,7 +25,16 @@ where
     async fn from_request(request: Request, state: &S) -> Result<Self, Self::Rejection> {
         match axum::Json::<T>::from_request(request, state).await {
             Ok(axum::Json(value)) => Ok(Self(value)),
-            Err(rejection) => Err(reject(rejection.status(), rejection.body_text())),
+            Err(rejection) => {
+                let reason = match &rejection {
+                    JsonRejection::JsonDataError(_) => {
+                        "Request fields do not match the expected types."
+                    }
+                    JsonRejection::JsonSyntaxError(_) => "Request body contains malformed JSON.",
+                    _ => "Request body could not be read.",
+                };
+                Err(reject(rejection.status(), reason.to_owned()))
+            }
         }
     }
 }
@@ -128,7 +138,7 @@ mod tests {
     async fn send(content_type: &str, body: &'static str) -> (StatusCode, serde_json::Value) {
         let app = Router::new().route(
             "/",
-            post(|JsonBody(input): JsonBody<Input>| async move { input.title }),
+            post(|JsonBody(page): JsonBody<Page>| async move { page.limit.to_string() }),
         );
         let request = Request::builder()
             .method("POST")
@@ -231,7 +241,7 @@ mod tests {
 
     #[tokio::test]
     async fn accepts_valid_json() {
-        let (status, _) = send("application/json", r#"{"title":"Hello"}"#).await;
+        let (status, _) = send("application/json", r#"{"limit":7}"#).await;
         assert_eq!(status, StatusCode::OK);
     }
 
@@ -240,6 +250,27 @@ mod tests {
         let (status, body) = send("application/json", "{}").await;
         assert_eq!(status, StatusCode::BAD_REQUEST);
         assert_eq!(body["code"], "VALIDATION_ERROR");
+    }
+
+    #[tokio::test]
+    async fn json_rejections_keep_input_out_of_the_logged_error_body() {
+        let marker = "private request value";
+        let cases = [
+            (
+                r#"{"limit":"private request value"}"#,
+                "Request fields do not match the expected types.",
+            ),
+            (
+                r#"{"title":not_json,"private request value":0}"#,
+                "Request body contains malformed JSON.",
+            ),
+        ];
+        for (request, expected) in cases {
+            let (status, body) = send("application/json", request).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST);
+            assert_eq!(body["error"], expected);
+            assert!(!body.to_string().contains(marker));
+        }
     }
 
     #[tokio::test]
