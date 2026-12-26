@@ -2,9 +2,12 @@
 
 <div align="center">
 
-<img src="docs/brand/logo/svg/rustinit-icon.svg" width="88" height="88" alt="" />
-
-# Rust Initialization
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo/svg/rustinit-lockup-white.svg" />
+    <img src="docs/brand/logo/svg/rustinit-lockup.svg" width="480" alt="Rust Initialization" />
+  </picture>
+</h1>
 
 [![Rust](https://img.shields.io/badge/Rust-2024-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![axum](https://img.shields.io/badge/axum-0.8-6E4A7E)](https://github.com/tokio-rs/axum)
