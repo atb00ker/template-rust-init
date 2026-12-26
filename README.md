@@ -91,7 +91,7 @@ node scripts/create-project.mjs ../my-app \
   --title "My App" --no-native
 ```
 
-The generator excludes local credentials, Git metadata, symlinks, installed dependencies and build output. It rewrites the following names.
+Run the generator from a Git checkout. It copies tracked working-tree files and excludes local credentials, Git metadata, symlinks, installed dependencies and build output. It rewrites the following names.
 
 - `@rustinit/` npm scope -> `@my-app/` (or `--scope`)
 - `rustinit-` crate names -> `my-app-` and `rustinit_` crate paths -> `my_app_`

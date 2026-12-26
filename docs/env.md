@@ -63,4 +63,4 @@ Public routes (no token required): `/`, `/health`, `/health/ready`. In `local`, 
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `PUBLIC_API_URL` | No | `http://localhost:3000` | Base URL for API requests from the browser (inlined at build time) |
+| `PUBLIC_API_URL` | No | Local API in development, page origin in production | Browser API origin (inlined at build time). Set it for a separately hosted API and for native release builds. |
