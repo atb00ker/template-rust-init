@@ -1,11 +1,8 @@
 // Applies the account overlay to a new project before project identifiers are renamed.
 import { cp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 export const PROVIDER_COMMIT = "81fbf250f31c6ab4639d65d7d7b960bb82270f27";
-
-const overlay = fileURLToPath(new URL("../templates/accounts/", import.meta.url));
 
 async function edit(root, path, replacements) {
   const file = join(root, path);
@@ -353,7 +350,7 @@ pub(crate) fn app() -> Router {
 }
 
 export async function addAccounts(root) {
-  await cp(overlay, root, { recursive: true });
+  await cp(join(root, "templates/accounts"), root, { recursive: true });
   await dependencies(root);
   await server(root);
   await routes(root);
