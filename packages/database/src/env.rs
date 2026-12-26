@@ -5,6 +5,7 @@
 //! error message is a dotted key followed by the variable names.
 
 use std::collections::HashMap;
+use std::fmt;
 use std::path::PathBuf;
 use std::str::FromStr;
 use std::time::Duration;
@@ -18,8 +19,19 @@ pub const DB_POOL_MAX: u32 = 4;
 pub const DB_CONNECTION_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// A snapshot of environment variables. Blank values count as unset.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Default)]
 pub struct Env(HashMap<String, String>);
+
+impl fmt::Debug for Env {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut names: Vec<_> = self.0.keys().collect();
+        names.sort_unstable();
+        formatter
+            .debug_struct("Env")
+            .field("names", &names)
+            .finish()
+    }
+}
 
 impl Env {
     /// Reads the process environment.
@@ -298,5 +310,19 @@ mod tests {
             config.map(|readonly| readonly.password),
             Some("secret".to_owned())
         );
+    }
+}
+
+#[cfg(test)]
+mod redaction_tests {
+    use crate::env::{Env, EnvParser};
+
+    #[test]
+    fn environment_debug_shows_names_only() {
+        let env = Env::from([("DB_PASSWORD", "private fixture value")]);
+        for output in [format!("{env:?}"), format!("{:?}", EnvParser::new(&env))] {
+            assert!(output.contains("DB_PASSWORD"));
+            assert!(!output.contains("private fixture value"));
+        }
     }
 }

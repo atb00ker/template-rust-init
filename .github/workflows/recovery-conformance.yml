@@ -54,6 +54,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           workspaces: . -> .run/recovery-target
+      - run: node --test scripts/create-project.test.mjs
       - run: bash scripts/check-recovery.sh
         env:
           RECOVERY_EVIDENCE_DIR: ${{ github.workspace }}/.run/recovery-screens

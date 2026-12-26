@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
+    "deny": ["Read(**/*.env)", "Read(**/*.pem)", "Read(**/*.key)"],
     "allow": [
       "Bash(cargo fmt *)",
       "Bash(cargo clippy *)",
@@ -55,6 +56,19 @@
       "Bash(cargo update *)",
       "Bash(cargo add *)",
       "Bash(cargo run -p rustinit-database *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/deny-secret-reads.py"
+          }
+        ]
+      }
     ]
   }
 }
