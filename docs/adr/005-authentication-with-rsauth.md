@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-Many projects built from this template need people to sign in, keep sessions, and hold roles. The template deliberately ships without an authentication provider: the `auth` middleware checks bearer tokens through the core `TokenVerifier` port, and the only adapters are `NoopTokenVerifier` and `RejectingTokenVerifier`. A project that needs real authentication has to fill that gap itself.
+Many projects built from this template need people to sign in, keep sessions, and hold roles. Projects generated without accounts keep the starter's `TokenVerifier` port and its no-op and rejecting adapters. The opt-in account setup provides the shared RSAuth wiring and screens.
 
 Authentication is security sensitive and easy to get subtly wrong: password storage, session tokens, lockout, rate limits, provider token checks, and role checks all need care. When each project writes its own, the code drifts between projects, and a fix in one never reaches the others.
 
@@ -14,13 +14,13 @@ Authentication is security sensitive and easy to get subtly wrong: password stor
 
 ## Decision
 
-When a project built from this template needs authentication or authorization, it uses rsauth. It does not implement password handling, session tokens, sign-in providers, account administration, or role checks itself. Projects that need no authentication keep the template as it is.
+When a project built from this template needs authentication or authorization, it uses rsauth. It does not implement password handling, session tokens, sign-in providers, account administration, or role checks itself. The `--auth` option generates the adapter, first-run setup, sign-in, sign-out, and shared recovery. The [accounts guide](https://github.com/atb00ker/template-rust-init/blob/main/docs/accounts.md) covers configuration and adoption.
 
-rsauth is pinned to a release tag, or to a commit (`rev`) until rsauth publishes one, and the web package is installed from the same tag or commit.
+The server, browser contracts, and vault client use the same verified RSAuth tag or immutable commit.
 
 ### Why rsauth
 
-- One place for security fixes and new sign-in methods: OPAQUE passwords (the server never sees the password), Microsoft Entra ID, OpenID Connect providers (Google, Authelia, and others), and passwordless email codes, chosen at startup. Two-factor and passkeys are designed in rsauth and arrive there, not in each project.
+- One place for security fixes and new sign-in methods: OPAQUE passwords (the server never sees the password), Microsoft Entra ID, OpenID Connect providers (Google, Authelia, and others), and passwordless email codes, chosen at startup. RSAuth also owns two-factor authentication, passkeys, and all recovery policy.
 - Opaque bearer session tokens stored only as hashes, so sessions are revocable at once and need no signing keys.
 - Account lockout, per-IP failure limits, and rate limits on the public routes, with trusted-proxy handling.
 - Roles (`administrator`, `manager`, `user`), account administration, first-run setup, self-signup with approval, and password recovery by email.
@@ -31,9 +31,9 @@ rsauth is pinned to a release tag, or to a commit (`rev`) until rsauth publishes
 - Projects that add rsauth run `rsauth::migrate` before application migrations in the shared migration path used at startup and by manual commands. When `AUTO_MIGRATE=false`, verify both schemas at startup without changing them ([ADR-002](./002-database-migrations-and-seed.md)).
 - **Users.** Application tables reference `auth.users (id)`. Projects keep no user table of their own.
 - **One adapter.** All rsauth usage outside the composition root stays in one adapter module in `packages/middleware`. It maps rsauth's `AuthError` into the project's `HttpError` (and into `DomainError` where a service needs it) and turns rsauth's caller into the project's own caller type, so handlers never name rsauth types. Core and domain code do not import rsauth ([ADR-001](./001-domain-driven-design.md)).
-- **Routes and guard.** Projects mount rsauth's axum router (for example at `/api/auth`) and put rsauth's guard in front of their protected routes. They do not wrap rsauth in a `TokenVerifier` adapter: the guard already reloads the account on every request, so disabled accounts and revoked sessions lose access at once, and it carries roles, which a bearer-token check does not. The template's `auth` middleware and `TokenVerifier` port are replaced by rsauth in such a project.
+- **Routes and guard.** Projects mount rsauth's axum router under `/api`, exposing `/api/auth/*` and `/api/admin/*`. Put rsauth's guard in front of their protected routes. They do not wrap rsauth in a `TokenVerifier` adapter: the guard already reloads the account on every request, so disabled accounts and revoked sessions lose access at once, and it carries roles, which a bearer-token check does not. The template's `auth` middleware and `TokenVerifier` port are replaced by rsauth in such a project.
 - **Web app.** The web app uses `@rsauth/contracts` for types, Zod schemas, route paths, and error codes ([ADR-004](./004-contracts-and-type-sharing.md)). It does not copy rsauth's DTOs into the project's own contracts.
-- **Tests.** Tests use rsauth's `testing` feature (the real services, router, and guard on in-memory fakes), so they need no database. Tests against Postgres stay behind `#[ignore]` like the project's own.
+- **Tests.** Tests use rsauth's `testing` feature (the real services, router, and guard on in-memory fakes), so they need no database. The generated project conformance check also exercises the real pinned provider with disposable PostgreSQL and SMTP, alongside the plain starter.
 
 The step-by-step wiring lives in rsauth's [integration guide](https://github.com/atb00ker/rsauth/blob/main/docs/integration.md); projects follow it rather than a copy in this repository.
 
@@ -53,7 +53,7 @@ The step-by-step wiring lives in rsauth's [integration guide](https://github.com
 
 ### Neutral
 
-- The template itself stays free of authentication: rsauth is not a dependency here, and the `TokenVerifier` port and its two adapters remain for projects without auth or with a gateway in front.
+- Only generated projects that choose accounts receive the RSAuth dependency and account modules.
 - A project that needs a method rsauth lacks adds it to rsauth, not to the project.
 
 ## Alternatives Considered
