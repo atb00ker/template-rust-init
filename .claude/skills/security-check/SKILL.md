@@ -19,7 +19,7 @@ Fix in-scope security defects. Block the affected release for unresolved materia
 | --- | --- |
 | Sensitive implementation or a reported defect | Follow the affected paths through callers, storage, logs and UI. Test the expected and denied cases. |
 | Owner-activated hardening | Confirm the agreed items and prioritize real exposure and impact. Record proof for each completed item. |
-| Full [project review](../review-project/SKILL.md), also of a library | Use the threats, tools, areas and severities of this page. |
+| Full [project review](../review-project/SKILL.md), also of a library | Use the threats, tools, areas and severities of this page. Leave out the attacks and start no audit. |
 | Library or SDK | Review the defaults and public API that every consumer inherits, and hold each framework adapter and plain helper to the same checks. A finding reaches every application that uses it. |
 
 Use an independent reviewer for high-risk changes where available. Follow [model selection](../../shared/MODELS.md) and keep security review on a tier at least as capable as the one that wrote the code.
