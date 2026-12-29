@@ -35,9 +35,17 @@ To use an API account without schema privileges, run a one-off command with sepa
 docker run --rm --read-only --env-file /etc/rustinit/migrate.env rustinit-api migrate
 ```
 
-This invokes `/server migrate` and exits. Supply the same database and environment settings as the API with a user allowed to apply SQL. Only set `DB_READONLY_USER` and `DB_READONLY_PASSWORD` on this command if you also want to manage the readonly role.
+This invokes `/server migrate` and exits. Supply the same database and environment settings as the API with a user allowed to apply SQL. Set `DB_READONLY_PASSWORD` on this command to manage the project’s read-only reporting role.
 
 Set `AUTO_MIGRATE=false` in the API environment and grant the runtime user `SELECT` on `_sqlx_migrations` alongside its application permissions. This mode requires an exact match between successful migration records and the embedded versions and checksums. Even an empty starter needs the history table created by the manual command. Missing history, a mismatch or a database failure stops startup before the server listens.
+
+### Reporting Role Isolation
+
+The default reporting role is `<DB_NAME>_readonly`. Set `DB_READONLY_USER` explicitly if the default would exceed PostgreSQL's 63-byte identifier limit. Use a fresh name or an existing login dedicated to reporting in this database. An existing login keeps local privileges outside the managed grants. The migration grants `CONNECT` to that role, revokes `CONNECT` from `PUBLIC` on the current database, and grants `SELECT` on the registered tables and columns. It refuses role memberships, administrative attributes, object ownership, and explicit privileges outside the current database.
+
+Give every application database on the server its own reporting role. Before applying the change, grant `CONNECT` explicitly to any runtime, deployment or other approved users that currently rely on `PUBLIC`. Set database-specific access in `pg_hba.conf` for other databases where applications do not manage `CONNECT` privileges. PostgreSQL grants `PUBLIC` access by default on new databases.
+
+If projects already share the old `readonly` login, switch each consumer to its new database-specific credentials. After verifying those connections, have the database operator remove the old login's access, including existing sessions where appropriate. Migrations leave existing explicit grants to other roles in place.
 
 ## Health Checks
 
