@@ -10,7 +10,7 @@ paths:
 
 # RSAuth Integration
 
-For account features, follow [DotMCP security](https://github.com/atb00ker/dotmcp/blob/main/development/rules/SECURITY.md) and the [RSAuth integration guide](https://github.com/atb00ker/rsauth/blob/main/docs/integration.md).
+For account features, follow [security checks](../skills/security-check/SKILL.md) and the [RSAuth integration guide](https://github.com/atb00ker/rsauth/blob/main/docs/integration.md).
 
 [ADR-005](../../docs/adr/005-authentication-with-rsauth.md) describes the existing token verifier and the integration boundary. Mount the provider router and guard in the API. Keep provider types behind the adapter in `packages/middleware`, outside `packages/core`. Reference `auth.users (id)` for account relationships.
 

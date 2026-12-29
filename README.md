@@ -112,7 +112,7 @@ Pass `--auth` to generate RSAuth sign-in, sign-out, and account recovery. See th
 
 ### Optional Native Shells
 
-Omitting `--no-native` includes the following Tauri workspace. Use [DotMCP platform guidance](https://github.com/atb00ker/dotmcp/blob/main/development/rules/PLATFORMS.md) to decide which clients belong in the project.
+Omitting `--no-native` includes the following Tauri workspace. Use [platform guidance](./.claude/skills/ship-change/PLATFORMS.md) to decide which clients belong in the project.
 
 | Path | Package | Responsibility |
 | --- | --- | --- |
@@ -162,7 +162,7 @@ See [docs/env.md](./docs/env.md) for the full reference. `make setup` copies `ap
 - **Shared conventions** (what flows from this template to other repos, and how): [docs/template/README.md](./docs/template/README.md)
 - **Product**: [idea](./docs/product/idea.md), [requirements](./docs/product/requirements.md)
 - **Brand and logo**: [docs/brand/README.md](./docs/brand/README.md)
-- [Agent instructions](./CLAUDE.md) for local commands, hooks, path rules and the shared DotMCP working agreement
+- [Agent instructions](./CLAUDE.md) for local commands, hooks, path rules and the [development working agreement](./.claude/DEVELOPMENT.md)
 
 ---
 
