@@ -48,7 +48,7 @@ bash "$run/rsauth/scripts/check-integration.sh" "$run/accounts"
 
 pg=$(docker run --quiet --detach --rm --publish 127.0.0.1::5432 \
   --env POSTGRES_PASSWORD=conformance-test-only \
-  postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42)
+  postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8)
 mail=$(docker run --quiet --detach --rm --publish 127.0.0.1::1025 --publish 127.0.0.1::8025 \
   axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721)
 port_of() { docker port "$1" "$2/tcp" | cut -d: -f2; }

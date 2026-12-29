@@ -47,6 +47,86 @@ Give every application database on the server its own reporting role. Before app
 
 If projects already share the old `readonly` login, switch each consumer to its new database-specific credentials. After verifying those connections, have the database operator remove the old login's access, including existing sessions where appropriate. Migrations leave existing explicit grants to other roles in place.
 
+## Upgrade Local Compose from PostgreSQL 18 to 19
+
+PostgreSQL 19 refuses the PostgreSQL 18 data directory. Keep the existing Compose project and its volume on 18.6. Restore into an unused Compose project on a different local port, and retain the original volume until the upgrade is verified.
+
+### Back Up the PostgreSQL 18 Project
+
+Stop the API and background writers before taking the final backup. Keep the PostgreSQL 18 container running for the dump. If you already tried starting the old volume with PostgreSQL 19, bring it back up using your saved pre-upgrade Compose file, the original project name, and the PostgreSQL 18 image pin before dumping.
+
+Set the source project, bootstrap administrator, and database to the existing settings. The example uses the starter defaults and assumes a named application database distinct from `postgres`, `template0`, and `template1`.
+
+```bash
+umask 077
+backup=$(mktemp -d "$HOME/pg19-upgrade.XXXXXX")
+old_project=rustinit
+admin=postgres
+database=rustinit
+source_db=(docker compose --project-name "$old_project" exec -T postgres)
+
+"${source_db[@]}" pg_dumpall -U "$admin" --roles-only > "$backup/roles.sql"
+"${source_db[@]}" pg_dump -U "$admin" --format=custom --create "$database" > "$backup/app.dump"
+```
+
+Check that both dumps succeeded before continuing. Dump each additional application database separately. Protect the backup directory because the role dump contains password hashes and the database dump contains application data. Keep the existing PostgreSQL settings, client access rules, extension requirements, and application secrets separately. For an account-enabled app, retain its RSAuth secrets so existing credentials and server-readable data still work.
+
+### Restore to a Fresh PostgreSQL 19 Volume
+
+Save this as `$backup/postgres19.yml`. Choose an unused Compose project name and loopback port. Supply `PG19_BOOTSTRAP_USER` as the **same administrator name** used in the source cluster, and `PG19_BOOTSTRAP_PASSWORD_FILE` as the absolute path to a private password file outside the repository. Using the original administrator preserves grants that name that administrator as the grantor.
+
+```yaml
+services:
+  postgres:
+    image: postgres:19.0@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
+    ports:
+      - "127.0.0.1:55432:5432"
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: ${PG19_BOOTSTRAP_USER:?Set the original administrator name}
+      POSTGRES_PASSWORD_FILE: /run/secrets/bootstrap_password
+    secrets:
+      - bootstrap_password
+    volumes:
+      - postgres_data:/var/lib/postgresql
+secrets:
+  bootstrap_password:
+    file: ${PG19_BOOTSTRAP_PASSWORD_FILE:?Set the private password file path}
+volumes:
+  postgres_data:
+```
+
+Start the new database and check readiness with `pg_isready`. The new cluster already has the bootstrap administrator. Copy `roles.sql` to `roles-restore.sql` in the same private directory, then remove exactly the duplicate `CREATE ROLE` statement, for example `CREATE ROLE postgres;`. Keep its `ALTER ROLE` statement and every grant. Keep the unedited backup.
+
+```bash
+new_project=rustinit-pg19
+target=(docker compose --project-name "$new_project" -f "$backup/postgres19.yml")
+(
+  docker info >/dev/null || exit 1
+  if docker volume inspect "${new_project}_postgres_data" >/dev/null 2>&1; then
+    printf '%s\n' 'Target volume exists. Choose a different project name.' >&2
+    exit 1
+  fi
+  "${target[@]}" up -d postgres
+)
+```
+
+After startup succeeds, check readiness before attempting the restore. If the check reports that the server is still starting, run it again.
+
+```bash
+new_db=("${target[@]}" exec -T postgres)
+"${new_db[@]}" pg_isready -h 127.0.0.1 -U "$admin" -d postgres
+```
+
+```bash
+"${new_db[@]}" psql -v ON_ERROR_STOP=1 -U "$admin" -d postgres < "$backup/roles-restore.sql"
+"${new_db[@]}" pg_restore --exit-on-error --create -U "$admin" -d postgres < "$backup/app.dump"
+```
+
+Reapply any custom server settings, client access rules, and extensions required by your installation. Verify the PostgreSQL version, database ownership, and representative application records. Test the runtime and reporting credentials and check their expected grants and denials. Point the API at the new port with `AUTO_MIGRATE=false` and check `/health/ready` before reopening writes.
+
+Keep the old project and volume available for rollback. Before reopening writes, rollback means stopping the new API, starting the existing PostgreSQL 18 container if needed, and pointing the API back to its original database settings. After reopening writes, reconcile any changes on PostgreSQL 19 before switching back. Keep the upgrade project and port in your local database commands so they continue to address the restored volume.
+
 ## Health Checks
 
 Probe the server from the host or proxy. The runtime image has no shell or HTTP client.
