@@ -13,7 +13,7 @@ The Rust Init Template is a working starting point for host39 repositories. Its 
 ### Additional Project Details
 
 - Continue the largely built Rust starter template as the starting point for applicable repos. Keep its boilerplate and architectural guidance current.
-- If a downstream repo makes an architecture change that should apply across the organization, update the template and propagate it to the relevant downstream repos. Maintain cross-project agent policy in DotMCP. Keep RustInit implementation guidance here and product-specific guidance with the product.
+- If a downstream repo makes an architecture change that should apply across the organization, update the template and propagate it to the relevant downstream repos. The [development guide](../../.claude/DEVELOPMENT.md) holds the shared agent policy. Keep RustInit implementation guidance here and product-specific guidance with the product.
 
 ## Scope and Examples
 

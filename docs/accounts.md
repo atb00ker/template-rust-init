@@ -36,7 +36,7 @@ After successful recovery the user signs in again and completes any required MFA
 - Reuse the account screens and client adapter. Retain the sequence, provider-driven state, accessible labels, and trusted-server binding when adapting theme, localization, and navigation. In a native app, use the same code entry or open the trusted HTTPS recovery page in the browser.
 - Run the provider's integration check and this template's conformance suite. Record the provider revision, enabled methods, tested surfaces, and any inapplicable cases.
 
-The [RSAuth integration review](https://github.com/atb00ker/rsauth/blob/main/docs/integration-review.md) covers the trust boundaries. The [rollout issue](https://github.com/atb00ker/template-rust-init/issues/108) tracks adoption separately for Taskies, Milestones, Copilot, Habits, NetWorthDB, and Chisel.
+The [RSAuth integration review](https://github.com/atb00ker/rsauth/blob/main/docs/integration-review.md) covers the trust boundaries. Each application tracks its own adoption in its own repository.
 
 The generated Rust audit allows the pinned RSAuth source and inherits that revision's two reviewed dependency exceptions. Review them when updating the pin or by March 20, 2027. [RSAuth audit policy](https://github.com/atb00ker/rsauth/blob/81fbf250f31c6ab4639d65d7d7b960bb82270f27/deny.toml)
 
