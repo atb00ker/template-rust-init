@@ -1,6 +1,6 @@
 # Performance Baseline
 
-One run of the performance baseline, kept as reference values.
+Written by `report.py` from the files in results. Do not edit it by hand. README.md explains the numbers, what they do not cover and how to repeat them.
 
 Measured on 2026-12-23 on a cloud machine with 4 cores (Intel(R) Xeon(R) Processor @ 2.30GHz) and 16 GB of memory. Heavy use is 32 connections that send requests back to back for 30 seconds. A server had 2 cores, Postgres 1.
 
