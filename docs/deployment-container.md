@@ -23,7 +23,9 @@ curl --fail http://127.0.0.1:3000/health/ready
 
 Run the probe once the server logs `api.server.listening`. Terminate TLS at the proxy and forward requests to `http://127.0.0.1:3000`. For a proxy in Docker, use a shared private network and forward to `http://rustinit-api:3000` without publishing the port. Keep the API off the public network.
 
-The server closes a connection that has not sent its request headers within 10 seconds, holds at most 1,024 connections at once (more wait to be accepted), and answers `408` with `REQUEST_TIMEOUT` when a request, including reading its body, takes longer than 30 seconds (`Limits` in `apps/api/src/helpers/serve.rs`, `REQUEST_TIMEOUT` in `packages/middleware/src/deadline.rs`). Change those values for long uploads or busy servers; the proxy's own timeouts should not be shorter. The connection cap is shared by all clients. Use a reverse proxy that caps concurrent connections per client and closes slow downstream writes so one reader cannot hold a backend connection indefinitely.
+The server allows 10 seconds for request headers and 30 seconds for the handler, including reading the request body. A handler deadline returns `408` with `REQUEST_TIMEOUT`. The transport also closes an idle connection after 30 seconds without request-body or response-write progress. A steady download can run longer than 30 seconds.
+
+The default limits are 1,024 open connections overall and 64 per socket peer. The server closes new connections from a peer that reaches its limit. A reverse proxy shares its backend connection budget across the clients it serves. Configure per-client limits and slow downstream write timeouts on the proxy. RustInit counts the socket peer and ignores forwarded addresses for this limit. Adjust `Limits` in `apps/api/src/helpers/serve.rs` when a deployment needs a different backend connection budget. The effective peer limit is at most half the overall limit, rounded down to a minimum of one.
 
 ## Migrations
 

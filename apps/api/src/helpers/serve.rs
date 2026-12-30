@@ -4,6 +4,9 @@
 //!
 //! The deadline for a whole request (handler and body) is the `deadline` middleware.
 
+mod peers;
+mod progress;
+
 use std::future::Future;
 use std::io;
 use std::net::SocketAddr;
@@ -11,18 +14,21 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
-use axum::body::Body;
 use axum::extract::ConnectInfo;
 use axum::http::Request;
 use hyper::body::Incoming;
 use hyper::server::conn::http1::Builder;
+use hyper::service::service_fn;
 use hyper_util::rt::{TokioIo, TokioTimer};
 use hyper_util::server::graceful::GracefulShutdown;
-use hyper_util::service::TowerToHyperService;
+use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::net::TcpListener;
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 use tower::ServiceExt;
+
+use crate::helpers::serve::peers::Peers;
+use crate::helpers::serve::progress::{Activity, Socket};
 
 /// Connection limits of [`serve`].
 #[derive(Clone, Copy, Debug)]
@@ -32,6 +38,10 @@ pub struct Limits {
     pub header_read: Duration,
     /// Open connections at once. Accepting waits while the server is full.
     pub connections: usize,
+    /// Time without request-body or response-write progress.
+    pub idle: Duration,
+    /// Concurrent connections from one socket peer.
+    pub per_peer: usize,
     /// Time open requests have to finish once the server is asked to stop.
     pub shutdown: Duration,
 }
@@ -41,6 +51,8 @@ impl Default for Limits {
         Self {
             header_read: Duration::from_secs(10),
             connections: 1024,
+            idle: Duration::from_secs(30),
+            per_peer: 64,
             // Below the 10 seconds `docker stop` waits before it kills the process.
             shutdown: Duration::from_secs(8),
         }
@@ -59,11 +71,18 @@ pub async fn serve(
     limits: Limits,
     shutdown: impl Future<Output = ()>,
 ) -> io::Result<()> {
+    if limits.connections == 0 || limits.per_peer == 0 {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "connection limits must be nonzero",
+        ));
+    }
     let mut builder = Builder::new();
     builder
         .timer(TokioTimer::new())
         .header_read_timeout(limits.header_read);
     let slots = Arc::new(Semaphore::new(limits.connections));
+    let peers = Peers::new(limits.per_peer.min((limits.connections / 2).max(1)));
     let graceful = GracefulShutdown::new();
     let mut connections = JoinSet::new();
     tokio::pin!(shutdown);
@@ -85,21 +104,15 @@ pub async fn serve(
             },
             () = &mut shutdown => break,
         };
-        let service = app.clone().map_request(move |request: Request<Incoming>| {
-            let mut request = request.map(Body::new);
-            request
-                .extensions_mut()
-                .insert(ConnectInfo::<SocketAddr>(peer));
-            request
-        });
-        let service = TowerToHyperService::new(service);
-        let connection = graceful.watch(builder.serve_connection(TokioIo::new(stream), service));
+        let Some(peer_slot) = peers.admit(peer.ip()) else {
+            continue;
+        };
+        let connection = connection(stream, peer, app.clone(), &builder, &graceful, limits.idle);
         // The set keeps finished tasks until they are joined.
         while connections.try_join_next().is_some() {}
         connections.spawn(async move {
-            if let Err(error) = connection.await {
-                tracing::debug!(error = %error, "api.server.connection.closed");
-            }
+            connection.await;
+            drop(peer_slot);
             drop(slot);
         });
     }
@@ -113,6 +126,47 @@ pub async fn serve(
         connections.shutdown().await;
     }
     Ok(())
+}
+
+fn connection<T: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
+    stream: T,
+    peer: SocketAddr,
+    router: Router,
+    builder: &Builder,
+    graceful: &GracefulShutdown,
+    idle: Duration,
+) -> impl Future<Output = ()> + Send + use<T> {
+    let activity = Activity::default();
+    let requests = activity.clone();
+    let service = service_fn(move |request: Request<Incoming>| {
+        let router = router.clone();
+        let requests = requests.clone();
+        async move {
+            let mut request = request.map(|body| requests.receive(body));
+            request.extensions_mut().insert(ConnectInfo(peer));
+            let response = router.oneshot(request).await;
+            requests.progress();
+            response
+        }
+    });
+    let socket = Socket {
+        io: stream,
+        activity: activity.clone(),
+    };
+    let connection = graceful.watch(builder.serve_connection(TokioIo::new(socket), service));
+    async move {
+        tokio::select! {
+            biased;
+            result = connection => {
+                if let Err(error) = result {
+                    tracing::debug!(error = %error, "api.server.connection.closed");
+                }
+            }
+            () = activity.idle(idle) => {
+                tracing::debug!("api.server.connection.idle");
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -147,6 +201,92 @@ mod tests {
         let mut response = String::new();
         stream.read_to_string(&mut response).await.expect("read");
         response
+    }
+
+    async fn download(
+        graceful: &GracefulShutdown,
+    ) -> (tokio::io::DuplexStream, tokio::task::JoinHandle<()>) {
+        let (mut client, io) = tokio::io::duplex(64);
+        let app = Router::new().route("/", get(|| async { "x".repeat(1024) }));
+        let server = tokio::spawn(connection(
+            io,
+            "127.0.0.1:4000".parse().unwrap(),
+            app,
+            &Builder::new(),
+            graceful,
+            Limits::default().idle,
+        ));
+        client
+            .write_all(b"GET / HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n")
+            .await
+            .unwrap();
+        (client, server)
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn closes_a_response_when_the_client_stops_reading() {
+        let graceful = GracefulShutdown::new();
+        let (_client, server) = download(&graceful).await;
+        tokio::time::timeout(Limits::default().idle + Duration::from_secs(1), server)
+            .await
+            .expect("an idle response should release its connection")
+            .unwrap();
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_steady_download_can_outlast_the_idle_window() {
+        let graceful = GracefulShutdown::new();
+        let (mut client, server) = download(&graceful).await;
+        let started = tokio::time::Instant::now();
+        let mut response = Vec::new();
+        let mut buffer = [0; 64];
+        loop {
+            let size = client.read(&mut buffer).await.unwrap();
+            if size == 0 {
+                break;
+            }
+            response.extend_from_slice(&buffer[..size]);
+            tokio::time::sleep(Limits::default().idle / 2).await;
+        }
+        server.await.unwrap();
+        assert!(started.elapsed() > Limits::default().idle);
+        assert!(response.starts_with(b"HTTP/1.1 200"));
+        let end_of_headers = response.windows(4).position(|w| w == b"\r\n\r\n").unwrap();
+        assert_eq!(&response[end_of_headers + 4..], &[b'x'; 1024]);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_incomplete_body_returns_the_request_deadline_response() {
+        let app = Router::new()
+            .route("/", axum::routing::post(|_: axum::body::Bytes| async {}))
+            .layer(axum::middleware::from_fn(rustinit_middleware::deadline));
+        let (mut client, io) = tokio::io::duplex(1024);
+        let graceful = GracefulShutdown::new();
+        let server = tokio::spawn(connection(
+            io,
+            "127.0.0.1:4000".parse().unwrap(),
+            app,
+            &Builder::new(),
+            &graceful,
+            Limits::default().idle,
+        ));
+        client
+            .write_all(
+                b"POST / HTTP/1.1\r\nHost: test\r\nContent-Length: 1\r\nConnection: close\r\n\r\n",
+            )
+            .await
+            .unwrap();
+        let mut reply = String::new();
+        tokio::time::timeout(
+            rustinit_middleware::REQUEST_TIMEOUT + Duration::from_secs(1),
+            client.read_to_string(&mut reply),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        server.await.unwrap();
+        assert!(reply.starts_with("HTTP/1.1 408"), "{reply}");
+        assert!(reply.contains("REQUEST_TIMEOUT"), "{reply}");
     }
 
     #[tokio::test]
@@ -209,6 +349,29 @@ mod tests {
             .expect("task")
             .expect("served");
         assert_eq!(request.await.expect("task"), "");
+    }
+
+    #[tokio::test]
+    async fn closes_new_connections_from_a_peer_at_its_limit() {
+        let limits = Limits {
+            connections: 4,
+            per_peer: 1,
+            ..Limits::default()
+        };
+        let (address, _stop) = start(limits).await;
+        let mut held = TcpStream::connect(address).await.unwrap();
+        held.write_all(b"GET / HTTP/1.1\r\nHost: test\r\n\r\n")
+            .await
+            .unwrap();
+        let mut status = [0; 12];
+        held.read_exact(&mut status).await.unwrap();
+        assert_eq!(&status, b"HTTP/1.1 200");
+
+        let mut excess = TcpStream::connect(address).await.unwrap();
+        let closed = tokio::time::timeout(Duration::from_secs(2), excess.read(&mut [0]))
+            .await
+            .expect("connections above the peer limit must close");
+        assert!(matches!(closed, Ok(0)) || closed.is_err());
     }
 
     #[tokio::test]
