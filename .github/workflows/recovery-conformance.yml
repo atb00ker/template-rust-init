@@ -43,7 +43,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal --no-self-update --component rustfmt --target wasm32-unknown-unknown
-      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c
+      - uses: taiki-e/install-action@81b89d44df846439960c6ad4e5581e1a72ab5ba7
         with:
           tool: wasm-bindgen-cli@0.2.130
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
